@@ -107,7 +107,7 @@ export default function Hero({ c, stats: words }) {
     <section id="home" className="relative isolate">
       <Waves id="w-hero" className="top-10 left-0 h-full w-[7rem] max-xl:hidden" />
       <div className="hero-fit mx-auto max-w-[90rem] xl:relative xl:h-[28.75rem]">
-        <div className="px-4 pt-3 pb-4 max-sm:my-auto sm:px-8 sm:pt-8 sm:pb-6 xl:relative xl:z-10 xl:w-[42rem] xl:pt-[2.7rem] xl:pr-0 xl:pl-[7.2rem]">
+        <div className="hero-text px-4 pt-3 pb-3 sm:px-8 sm:pt-8 sm:pb-6 xl:relative xl:z-10 xl:w-[42rem] xl:pt-[2.7rem] xl:pr-0 xl:pl-[7.2rem]">
           <motion.p {...rise(0)} className="text-[0.78rem] font-extrabold tracking-[0.18em] sm:tracking-[0.2em] text-gold uppercase sm:text-[1.03rem]">{c.kicker}</motion.p>
           <motion.h1 {...rise(1)} className="mt-2 font-serif text-[clamp(1.85rem,min(5.3svh,10vw),2.35rem)] leading-[1.06] font-extrabold tracking-[-0.03em] text-navy sm:text-[3.1rem] xl:mt-3 xl:text-[3.5rem] xl:whitespace-nowrap">
             <Lines>{c.title}</Lines> {c.accent && <em className="bg-linear-to-r from-[#b87a12] via-[#e2a83c] to-[#b87a12] bg-clip-text pr-1 text-transparent">{c.accent}</em>} {c.after && <><br />{c.after}</>}
