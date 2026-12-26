@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0d1440;
+  --color-navy-2: #1b2766;
+  --color-ink: #2a2f52;
+  --color-gold: #b87a12;
+  --color-gold-2: #d9a036;
+  --color-sand: #fbe3a8;
+  --color-mist: #f7f6fc;
+  --color-lav: #e6e2fa;
+  --font-serif: var(--font-serif-src), Georgia, serif;
+  --font-sans: var(--font-sans-src), system-ui, sans-serif;
+  --shadow-card: 0 0.4rem 1.2rem -0.3rem rgb(43 41 105 / 0.16), 0 0.05rem 0.2rem rgb(43 41 105 / 0.08);
+  --shadow-lift: 0 1.1rem 2rem -0.6rem rgb(43 41 105 / 0.32);
+}
+
+html { background: #faf9fe; scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+/* The design is one fixed 90rem composition. Scaling the root keeps its
+   proportions on every desktop width; smaller screens use normal sizing. */
+@media (min-width: 1280px) { html { font-size: clamp(14px, 1.111vw, 24px); } }
+
+body {
+  background:
+    radial-gradient(60rem 30rem at 0% 0%, #fff6e6 0%, transparent 60%),
+    linear-gradient(180deg, #fdfcff 0%, #f6f5fc 40%, #faf9fe 100%);
+  background-repeat: no-repeat;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+@layer components {
+  .h2 { @apply font-serif text-[1.85rem] xl:text-[2.05rem] font-extrabold leading-[1.12] tracking-[-0.02em] text-navy; }
+  .pill { @apply inline-block rounded-full bg-linear-to-r from-[#fbe6b0] to-[#f3c969] px-4 py-1 text-[0.78rem] font-extrabold uppercase tracking-[0.12em] text-navy; }
+  .tile { @apply bg-linear-to-br from-[#fdf0cf] to-[#fbe3a8] text-navy; }
+  .card { @apply rounded-2xl border border-white bg-white/85 shadow-card; }
+  .panel { @apply rounded-[1.6rem] border border-white bg-linear-to-br from-white to-[#f5f3fc] shadow-card; }
+  .btn { @apply relative inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-2 text-[0.95rem] font-bold whitespace-nowrap transition duration-300 hover:-translate-y-0.5 active:translate-y-0; }
+  .btn-gold { @apply bg-linear-to-b from-[#c98d22] to-[#9c6206] text-white shadow-[0_.5rem_1rem_-.4rem_rgb(156_98_6/.7)]; }
+  .btn-navy { @apply bg-linear-to-r from-navy to-navy-2 text-white shadow-[0_.5rem_1rem_-.4rem_rgb(13_20_64/.7)]; }
+  .btn-line { @apply border border-gold bg-white text-navy hover:bg-[#fffaf0]; }
+  .btn-gold::after, .btn-navy::after {
+    content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    transform: skewX(-20deg); animation: shine 5s ease-in-out infinite;
+  }
+  .btn svg { flex-shrink: 0; transition: transform 0.3s; }
+  .btn:hover svg.go { transform: translateX(0.25rem); }
+}
+
+/* Scrollbar in the brand gold. Chrome ignores ::-webkit-scrollbar when
+   scrollbar-color is set, so that one is only for browsers without it. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #f3effa; }
+::-webkit-scrollbar-thumb { border: 3px solid #f3effa; border-radius: 99px; background: linear-gradient(180deg, #e2a83c, #9c6206); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #1b2766, #0d1440); }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: #b87a12 #f3effa; }
+}
+
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 0.5rem; }
+
+@keyframes shine { 0%, 62% { left: -60%; } 85%, 100% { left: 130%; } }
+@keyframes float { 50% { transform: translateY(-0.55rem); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes dot { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-0.25rem); opacity: 1; } }
+@keyframes glow { 50% { opacity: 0.35; transform: scale(1.12); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.a-wipe { animation: wipe 2.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.a-float { animation: float 5s ease-in-out infinite; }
+.a-sway { animation: sway 6s ease-in-out infinite; transform-origin: 50% 100%; }
+.a-dot { animation: dot 1.3s ease-in-out infinite; }
+.a-glow { animation: glow 3.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { background: #faf9fe; scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* Swipeable rows: arrows and dots show the position, so hide the bar */
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+/* Calculator sliders and number fields */
+.no-spin { appearance: textfield; -moz-appearance: textfield; }
+.no-spin::-webkit-inner-spin-button, .no-spin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.slider { height: 1.75rem; appearance: none; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #b87a12, #e2a83c) 0 / var(--fill, 0%) 100% no-repeat #e0deef; }
+.slider::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #b87a12, #e2a83c) 0 / var(--fill, 0%) 100% no-repeat #e0deef; }
+.slider::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; border: 3px solid #fff; border-radius: 50%; background: #0d1440; box-shadow: 0 2px 8px rgb(13 20 64 / 0.4); appearance: none; }
+.slider::-moz-range-thumb { width: 17px; height: 17px; border: 3px solid #fff; border-radius: 50%; background: #0d1440; box-shadow: 0 2px 8px rgb(13 20 64 / 0.4); }
+
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+/* Menu for phones and tablets, sliding in from the right */
+.sidebar { position: fixed; inset: 0 0 0 auto; width: min(22.5rem, 88vw); height: 100dvh; max-height: none; max-width: none; margin: 0; border: 0; padding: 0; overflow: hidden; background: #fff; color: var(--color-ink); border-radius: 1.5rem 0 0 1.5rem; box-shadow: -1.5rem 0 3rem rgb(13 20 64 / 0.3); transform: translateX(105%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+.sidebar[open] { transform: none; }
+.sidebar::backdrop { background: rgb(13 20 64 / 0.55); backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.35s, overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
+.sidebar[open]::backdrop { opacity: 1; }
+@starting-style { .sidebar[open] { transform: translateX(105%); } .sidebar[open]::backdrop { opacity: 0; } }
+
+/* Text of a blog article, on the website and in the editor */
+.article { font-weight: 500; line-height: 1.8; overflow-wrap: break-word; }
+.article > * + * { margin-top: 1.15em; }
+.article h2 { margin-top: 1.7em; font-family: var(--font-serif); font-size: 1.6em; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-navy); scroll-margin-top: 6rem; }
+.article h3 { margin-top: 1.5em; font-size: 1.22em; font-weight: 800; line-height: 1.35; color: var(--color-navy); }
+.article h4 { margin-top: 1.3em; font-size: 1.05em; font-weight: 800; color: var(--color-navy); }
+.article > :first-child { margin-top: 0; }
+.article strong { font-weight: 800; color: var(--color-navy); }
+.article em { font-style: italic; }
+.article a { font-weight: 700; color: var(--color-navy); text-decoration: underline; text-decoration-color: var(--color-gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.article a:hover { color: var(--color-gold); }
+.article blockquote { border-left: 4px solid var(--color-gold-2); border-radius: 0 1rem 1rem 0; background: #fffaf0; padding: 1rem 1.4rem; font-family: var(--font-serif); font-size: 1.12em; color: var(--color-navy); }
+.article img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: 1.2rem; box-shadow: 0 0.6rem 1.8rem rgb(13 20 64 / 0.12); }
+.article:not(.ql-editor) :is(ul, ol) { padding-left: 1.6rem; }
+.article:not(.ql-editor) ul { list-style: disc; }
+.article:not(.ql-editor) ol { list-style: decimal; }
+.article li + li { margin-top: 0.45em; }
+.article li::marker { font-weight: 800; color: var(--color-gold); }
+.article .ql-align-center { text-align: center; }
+.article .ql-align-right { text-align: right; }
+.article .ql-align-justify { text-align: justify; }
+
+/* Quill editor in the admin panel */
+.rich .ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 5; border: 1px solid #cfcee4; border-radius: 1rem 1rem 0 0; background: #f7f6fc; padding: 0.6rem; font-family: inherit; }
+.rich .ql-container.ql-snow { border: 1px solid #cfcee4; border-top: 0; border-radius: 0 0 1rem 1rem; font-family: inherit; font-size: 1.08rem; }
+.rich .ql-container:focus-within { outline: 2px solid rgb(from var(--color-gold) r g b / 0.4); }
+.rich .ql-editor { min-height: 28rem; padding: 1.5rem 1.6rem; line-height: 1.8; }
+.rich .ql-editor.ql-blank::before { font-style: normal; color: #6d7092; left: 1.6rem; right: 1.6rem; }
+.rich .ql-snow.ql-toolbar button, .rich .ql-snow .ql-picker { height: 2.3rem; border-radius: 0.5rem; }
+.rich .ql-snow.ql-toolbar button { width: 2.3rem; padding: 0.45rem; }
+.rich .ql-snow .ql-picker-label { display: flex; align-items: center; }
+.rich .ql-snow .ql-tooltip { z-index: 6; border-radius: 0.8rem; }
+
+/* Popup in the admin panel */
+.modal { position: fixed; inset: 0; width: min(46rem, calc(100vw - 1.5rem)); height: fit-content; max-height: calc(100dvh - 1.5rem); margin: auto; border: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; background: #fff; color: var(--color-ink); border-radius: 1.6rem; box-shadow: 0 2rem 5rem rgb(13 20 64 / 0.4); transition: opacity 0.25s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.modal::backdrop { background: rgb(13 20 64 / 0.6); backdrop-filter: blur(4px); transition: opacity 0.25s; }
+@starting-style { .modal[open] { opacity: 0; transform: translateY(1.5rem) scale(0.97); } .modal[open]::backdrop { opacity: 0; } }
+html:has(.modal[open]) { overflow: hidden; }
+
+/* Boxes in the admin panel that open and close */
+.fold > summary { display: flex; align-items: center; }
+.fold > summary > :first-child { margin-right: auto; }
+.fold > summary::after { content: ""; flex: none; width: 0.6rem; height: 0.6rem; margin: -0.3rem 0.3rem 0 auto; border: solid var(--color-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.25s; }
+.fold[open] > summary::after { margin-top: 0.3rem; transform: rotate(225deg); }

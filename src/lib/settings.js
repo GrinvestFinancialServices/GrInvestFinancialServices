@@ -1,0 +1,62 @@
+import { site } from "./site";
+
+// Every setting the owner can change in the admin panel, with its starting value.
+export const settingGroups = [
+  ["Contact details", [
+    ["email", "Email", "email"], ["phone", "Phone for the Call buttons", "phone", "With country code, e.g. +919876543210. Leave empty to use email."],
+    ["whatsapp", "WhatsApp number", "phone", "With country code, e.g. +919876543210. Leave empty to use email."], ["location", "Location", "text"], ["address", "Office address (optional)", "area", "Shown on the Contact page only when filled in."],
+  ]],
+  ["Social media", [["facebook", "Facebook link", "url"], ["instagram", "Instagram link", "url"], ["youtube", "YouTube link", "url"], ["linkedin", "LinkedIn link", "url"], ["x", "X link", "url"]]],
+  ["Home page", [
+    ["clients", "Happy clients", "number", "Use a genuine figure that you can support."], ["experience", "Years of experience", "number"],
+    ["featured", "Example funds (scheme codes)", "codes", "Three AMFI scheme codes with commas. The first one is shown as the chart."], ["samples", "Show the sample testimonials", "switch", "Turn off before launch. Approved genuine reviews always show."],
+  ]],
+  ["Compliance", [
+    ["arn", "ARN number", "text", "Shown in the footer when filled in, e.g. ARN-000000."], ["officer", "Grievance contact name", "text"],
+    ["portfolio", "Show the Portfolio Management page", "switch", "Turn on only after GRINVEST confirms it is authorised for this service."],
+  ]],
+  ["Google", [["ga", "Google Analytics 4 ID", "ga", "e.g. G-XXXXXXXXXX. It loads only after a visitor accepts."], ["gsc", "Search Console verification code", "text", "Only the content value of the HTML tag."]]],
+];
+export const aiSettings = [
+  ["aiOn", "AI assistant is on", "switch"], ["aiWelcome", "Welcome message", "area"], ["aiMessages", "Messages allowed per day (whole website)", "number"], ["aiPerChat", "Messages allowed per conversation", "number"],
+  ["aiBudget", "Spending limit per day (US dollars)", "decimal", "The assistant stops for the day when the estimated cost reaches this amount."],
+];
+
+export const defaults = {
+  email: site.email, phone: site.phone, whatsapp: site.whatsapp, location: site.location, address: "",
+  facebook: "", instagram: site.social.instagram, youtube: site.social.youtube, linkedin: "", x: "",
+  clients: 500, experience: 8, featured: "100822,101525,101349", samples: true,
+  arn: "", officer: "", portfolio: false, ga: "", gsc: "",
+  aiOn: true, aiMessages: 300, aiPerChat: 20, aiBudget: 3,
+  aiWelcome: "Namaste! Welcome to GRINVEST Financial Services. Main aapka AI Financial Assistant hoon. Aapko Mutual Funds, SIP, Insurance, Retirement Planning, Loan Calculators ya Financial Planning ke baare mein jaankari chahiye? Main aapki help kar sakta hoon.",
+};
+
+/** The settings from the rows of the settings table. Missing ones have their starting value. */
+export function readSettings(rows) {
+  const all = Object.fromEntries(rows.map((r) => [r.key, r.value])), s = { ...defaults };
+  for (const [k, v] of Object.entries(defaults)) if (k in all) s[k] = typeof v === "boolean" ? all[k] === "1" : typeof v === "number" ? Number(all[k]) : all[k];
+  return s;
+}
+
+const ranges = { clients: [1, 1_000_000], experience: [1, 100], aiMessages: [0, 100_000], aiPerChat: [1, 100], aiBudget: [0, 1000] };
+const hosts = { facebook: /(^|\.)(facebook\.com|fb\.com)$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, linkedin: /(^|\.)linkedin\.com$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
+
+/** Returns { value } ready to store, or { error }. */
+export function checkSetting(key, type, raw) {
+  if (type === "switch") return { value: raw === "on" ? "1" : "0" };
+  const v = String(raw ?? "").replace(/\r/g, "").trim();
+  const bad = (error) => ({ error });
+  if (type === "area") return v.length > 1000 ? bad("Use 1000 characters or fewer.") : key === "aiWelcome" && !v ? bad("Please write a welcome message.") : { value: v };
+  if (/[\n\u0000-\u001f]/.test(v) || v.length > 200) return bad("Please check this value.");
+  if (type === "number" || type === "decimal") {
+    const n = Number(v), [lo, hi] = ranges[key];
+    return !v || !Number.isFinite(n) || n < lo || n > hi || (type === "number" && !Number.isInteger(n)) ? bad(`Enter a number from ${lo} to ${hi}.`) : { value: String(n) };
+  }
+  if (type === "email") return /^[^\s@<>",;:]+@[^\s@<>",;:]+\.[a-z]{2,}$/i.test(v) ? { value: v.toLowerCase() } : bad("Please enter a valid email.");
+  if (!v) return { value: "" };
+  if (type === "phone") { const p = v.replace(/[\s()-]/g, ""); return /^\+[1-9]\d{8,14}$/.test(p) ? { value: p } : bad("Start with + and the country code, e.g. +919876543210."); }
+  if (type === "url") { try { const u = new URL(v); if (u.protocol === "https:" && hosts[key].test(u.hostname)) return { value: u.href }; } catch {} return bad("Please paste the full https:// link of this account."); }
+  if (type === "ga") return /^G-[A-Z0-9]{6,14}$/.test(v) ? { value: v } : bad("The ID looks like G-XXXXXXXXXX.");
+  if (type === "codes") { const c = v.split(/[\s,]+/).filter(Boolean); return c.length === 3 && c.every((x) => /^\d{5,7}$/.test(x)) ? { value: c.join(",") } : bad("Enter three scheme codes with commas."); }
+  return { value: v };
+}

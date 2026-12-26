@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { Plus, Search, X } from "lucide-react";
+import { Change, DataError, FundTabs, SchemeList, Source } from "@/components/FundParts";
+import { VersusCards } from "@/components/HeroArt";
+import CompareChart from "@/components/CompareChart";
+import { seriesColors } from "@/lib/colors";
+import { PageHero, wrap } from "@/components/Page";
+import { getDirectory, getHistory, getScheme, searchSchemes } from "@/lib/server/funds";
+import { getContent, metaFor } from "@/lib/server/settings";
+import { navOn } from "@/lib/nav";
+import { longDate, percent } from "@/lib/format";
+
+export const generateMetadata = () => metaFor("compare");
+
+/** Growth of ₹100 from the first day that all schemes share, up to five years back. */
+function growth(list) {
+  const end = list.map((x) => x.h.points.at(-1)[0]).sort()[0], five = `${Number(end.slice(0, 4)) - 5}${end.slice(4)}`;
+  const start = [five, ...list.map((x) => x.h.points[0][0])].sort().at(-1);
+  if (start >= end) return null;
+  const a = Date.parse(start), z = Date.parse(end), n = Math.min(260, Math.max(2, Math.round((z - a) / 86_400_000)));
+  const x = Array.from({ length: n + 1 }, (_, i) => new Date(a + ((z - a) * i) / n).toISOString().slice(0, 10));
+  return { x, series: list.map(({ s, h }) => { const base = navOn(h.points, start)?.[1]; return { name: s.name, data: x.map((d) => { const v = navOn(h.points, d)?.[1]; return base && v ? (v / base) * 100 : null; }) }; }) };
+}
+
+export default async function ComparePage({ searchParams }) {
+  const p = await searchParams, codes = [...new Set((typeof p.codes === "string" ? p.codes : "").split(",").filter((c) => /^\d{5,7}$/.test(c)))].slice(0, 3), q = typeof p.q === "string" ? p.q.slice(0, 80) : "";
+  const c = await getContent("compare");
+  let list, found, dir, failed;
+  try {
+    dir = await getDirectory();
+    list = (await Promise.all(codes.map(async (c) => { const s = await getScheme(c); return s && { s, h: await getHistory(s.code) }; }))).filter(Boolean);
+    found = q && list.length < 3 ? await searchSchemes({ q, size: 10 }) : null;
+  } catch (e) { console.error("Fund comparison failed.", e.message); failed = true; }
+  const have = list?.map((x) => String(x.s.code)) || [], url = (c) => `/mutual-funds/compare${c.length ? `?codes=${c.join(",")}` : ""}`;
+  const ready = list?.filter((x) => x.s.option === "Growth" && x.h.points.length > 1) || [], chart = ready.length > 1 ? growth(ready) : null;
+  const ret = (x, key) => (x.s.option === "Growth" ? x.h.returns.find((r) => r.key === key) : null);
+  const rows = list?.length && [
+    ["Fund house", (x) => x.s.amc], ["Category", (x) => x.s.category], ["Plan and option", (x) => `${x.s.plan} · ${x.s.optionText || x.s.option}`], ["Latest NAV", (x) => `₹${x.s.nav.toFixed(4)}`], ["NAV date", (x) => longDate(x.s.date)], ["Change from previous NAV", (x) => <Change value={x.s.change} />],
+    ...[["1M", "1 month (total)"], ["3M", "3 months (total)"], ["6M", "6 months (total)"], ["1Y", "1 year (total)"], ["3Y", "3 years (per year)"], ["5Y", "5 years (per year)"], ["10Y", "10 years (per year)"]].map(([k, l]) => [l, (x) => { const r = ret(x, k); return r?.value == null ? "–" : percent(r.value, true); }]),
+  ];
+  return (
+    <main id="main">
+      <PageHero tone="cream" cols="lg:grid-cols-[1fr_1.1fr] xl:gap-16" aside={<VersusCards />} {...c.hero} trail={[["Mutual Funds", "/mutual-funds-sip"], ["NAV & Search", "/mutual-funds"]]} />
+      <div className={`${wrap} grid gap-7 pt-8 pb-14 xl:pb-24`}>
+        <FundTabs current="/mutual-funds/compare" />
+        {failed ? <DataError /> : (<>
+          {list.length < 3 && (
+            <form action="/mutual-funds/compare" role="search" className="panel flex flex-wrap items-end gap-3 p-5 md:p-6">
+              {have.length > 0 && <input type="hidden" name="codes" value={have.join(",")} />}
+              <label className="min-w-[14rem] flex-1 font-bold text-navy">{list.length ? "Add another scheme" : "Search for the first scheme"}<input type="search" name="q" defaultValue={q} maxLength={80} required placeholder="e.g. hdfc nifty 50 regular growth" className="mt-1.5 min-h-12 w-full rounded-xl border border-[#d9d8ea] bg-white px-4 font-semibold placeholder:font-medium placeholder:text-[#6d7192]" /></label>
+              <button type="submit" className="btn btn-navy !min-h-12"><Search className="size-4" /> Search</button>
+            </form>
+          )}
+          {found && (found.total ? <section aria-label="Search results"><p className="mb-3 font-semibold">Showing {found.items.length} of {found.total} matches. Add more words to narrow the list.</p><SchemeList items={found.items} action={(s) => (have.includes(String(s.code)) ? <span className="font-semibold">Added</span> : <Link href={url([...have, s.code])} className="btn btn-gold !px-4"><Plus className="size-4" /> Add<span className="sr-only"> {s.name} {s.plan} {s.optionText}</span></Link>)} /></section> : <p className="card p-6 font-semibold">No scheme matches “{q}”.</p>)}
+          {list.length > 0 && (<>
+            {chart && <section className="panel min-w-0 p-5 md:p-8"><CompareChart {...chart} /></section>}
+            <section aria-label="Comparison" className="overflow-x-auto rounded-2xl border border-[#e4e3f0] bg-white shadow-card" tabIndex={0}>
+              <table className="w-full min-w-[40rem] text-[1rem]">
+                <thead className="bg-[#eceaf8] text-navy"><tr><th scope="col" className="w-[22%] px-5 py-4 text-left">Details</th>{list.map((x) => <th key={x.s.code} scope="col" className="px-5 py-4 text-left align-top"><span className="flex items-start justify-between gap-2"><Link href={`/mutual-funds/${x.s.code}`} className="hover:text-gold">{ready.includes(x) && chart && <span aria-hidden="true" className="mr-2 inline-block h-[3px] w-5 rounded-full align-middle" style={{ background: seriesColors[ready.indexOf(x)] }} />}{x.s.name}</Link><Link href={url(have.filter((c) => c !== String(x.s.code)))} aria-label={`Remove ${x.s.name}`} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white"><X className="size-4" /></Link></span></th>)}</tr></thead>
+                <tbody>{rows.map(([l, get]) => <tr key={l} className="border-t border-[#ececf6]"><th scope="row" className="px-5 py-3 text-left font-medium">{l}</th>{list.map((x) => <td key={x.s.code} className="px-5 py-3 font-bold text-navy tabular-nums">{get(x)}</td>)}</tr>)}</tbody>
+              </table>
+            </section>
+            <p className="text-[0.97rem] leading-relaxed font-medium">{c.note.text}</p>
+          </>)}
+          <Source fetchedAt={dir.fetchedAt} history />
+        </>)}
+      </div>
+    </main>
+  );
+}

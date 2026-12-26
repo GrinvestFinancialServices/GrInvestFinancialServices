@@ -1,0 +1,2 @@
+// The names in icons.js. The server checks chosen icons with this list, without loading the drawings.
+export const icons = ["chart", "layers", "target", "armchair", "graduation", "shield", "heart", "car", "sliders", "users", "briefcase", "handshake", "filecheck", "shieldcheck", "eye", "repeat", "lock", "camera", "scan", "person", "calculator", "help", "star", "house", "piggy", "coins", "calendar", "clock", "book", "bulb", "phone", "award", "growth", "search", "document", "bot"];
