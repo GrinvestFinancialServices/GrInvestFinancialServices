@@ -8,11 +8,13 @@ export function Stars({ rating }) {
   return <p className="flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`size-[1.1rem] ${n <= rating ? "fill-[#e59a12] text-[#e59a12]" : "text-[#c5c6d6]"}`} />)}</p>;
 }
 
+/** The photo, or the first letter of the name when there is no photo or it does not load. */
 export function Face({ name, img }) {
+  const [broken, setBroken] = useState(null);
   const box = "size-[4.2rem] shrink-0 rounded-full ring-2 ring-[#fbe3a8]";
-  return img
-    ? <Image src={img} alt="" width={256} height={256} sizes="5rem" unoptimized={img.startsWith("/api/")} className={`${box} object-cover`} />
-    : <span aria-hidden="true" className={`${box} tile grid place-items-center text-[1.4rem] font-extrabold`}>{name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase()}</span>;
+  return img && broken !== img
+    ? <Image src={img} alt="" onError={() => setBroken(img)} width={256} height={256} sizes="5rem" unoptimized={img.startsWith("/api/")} className={`${box} object-cover`} />
+    : <span aria-hidden="true" className={`${box} tile grid place-items-center text-[1.7rem] font-extrabold`}>{[...name.trim()][0]?.toUpperCase()}</span>;
 }
 
 /** @param reviews [{ key, name, topic, rating, text, img, sample }] */

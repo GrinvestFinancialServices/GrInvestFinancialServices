@@ -21,7 +21,7 @@ export function withLinks(s) {
   const mail = (subject) => `mailto:${s.email}?subject=${encodeURIComponent(subject)}`;
   return {
     email: s.email, phone: readable(s.phone), whatsapp: readable(s.whatsapp), location: s.location, address: s.address, arn: s.arn, clients: s.clients, experience: s.experience,
-    ga: s.ga, portfolio: s.portfolio, aiOn: s.aiOn, aiWelcome: s.aiWelcome, officer: s.officer,
+    ga: s.ga, portfolio: s.portfolio, aiOn: s.aiOn, aiWelcome: { en: s.aiWelcome, hi: s.aiWelcomeHi }, officer: s.officer,
     social: { facebook: s.facebook, instagram: s.instagram, youtube: s.youtube, linkedin: s.linkedin, x: s.x },
     mailHref: `mailto:${s.email}`,
     callHref: s.phone ? `tel:${s.phone}` : mail("Call request"),

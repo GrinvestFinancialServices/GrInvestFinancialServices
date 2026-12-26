@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { calculate, calculators, findCalculator } from "@/lib/calculators";
 import { checkEnquiry, choices, enquiryServices } from "@/lib/enquiry";
+import { chatReplies } from "@/lib/chat-text";
 import { show } from "@/lib/format";
 import { riskLine } from "@/lib/site";
 import { getContent, getOffer, getServices } from "./settings";
@@ -53,7 +54,8 @@ export async function systemPrompt(site) {
 Help visitors understand mutual funds, SIP, lumpsum, compounding, risk, insurance (life, health, motor, group health, group term, personal accident), retirement, goals, loans, employee wellness and business protection. Help them find the right page, use the calculators, look up fund data and reach the GRINVEST team.
 
 # How to answer
-- Reply in the visitor's language and script: English, Hindi in Devanagari, or simple Hinglish in Latin letters.
+- The note after each message names the chat language that the visitor chose. English: reply in English, but if the message itself is in Hindi or Hinglish, reply in that language and script. Hindi: reply in simple Hindi in Devanagari, also to an English message, or in simple Hinglish if the visitor types Hindi in Latin letters.
+- Use one language in a reply. Do not mix English and Hindi sentences. Common terms such as SIP, NAV and EMI may stay as they are.
 - Use short, simple sentences for a small chat window: usually 2 to 6 sentences, or a short list. Explain a finance term the first time you use it. An everyday example helps.
 - You may use **bold**, lists and links. Link only to pages in the list below, written like [SIP calculator](/calculators/sip). Do not use tables, headings or other web addresses.
 - Stay on finance, insurance and GRINVEST. For other topics, say politely that you can help only with these.
@@ -136,7 +138,8 @@ export async function runTool(name, raw, chat) {
 }
 
 /** A plain answer from the FAQs, knowledge and calculators, used when the AI is switched off, over its limit or unreachable. */
-export async function simpleAnswer(text) {
+export async function simpleAnswer(text, lang = "en") {
+  const say = chatReplies[lang];
   const words = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu) || []), skip = new Set("the and for you are what how can kya hai hota mein main with your this that does calculator".split(" "));
   const score = (t) => (t.toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu) || []).reduce((n, w) => n + (words.has(w) && !skip.has(w) ? 1 : 0), 0);
   const best = (list, get) => list.map((x) => [typeof get(x) === "number" ? get(x) : score(get(x)), x]).sort((a, b) => b[0] - a[0])[0];
@@ -144,6 +147,7 @@ export async function simpleAnswer(text) {
   const nameScore = (name, extra) => { const n = name.match(/[\p{L}\p{N}]{3,}/gu) || [], hit = score(name); return hit * 3 - (n.length - hit) + score(extra) * 0.5; };
   const [f, faq] = best(await query("SELECT q,a FROM faqs WHERE live = 1"), (x) => `${x.q} ${x.q} ${x.a}`) || [0], [c, calc] = best(calculators, (x) => nameScore(x.name, x.blurb)), [s, serv] = best(await getServices(), (x) => `${x.title} ${x.title} ${x.short}`);
   const [k, note] = best(await query("SELECT title,body FROM knowledge WHERE live = 1"), (x) => score(x.title) * 2) || [0], answer = k > 1 && k >= f ? `**${note.title}**\n\n${note.body}\n\n` : f > 1 ? `**${faq.q}**\n\n${faq.a}\n\n` : "";
-  const links = [c > 0 && `- [${calc.name} calculator](/calculators/${calc.slug})`, s > 0 && `- [${serv.title}](/${serv.slug})`, "- [Talk to our team](/contact)"].filter(Boolean).join("\n");
-  return `${answer}The AI assistant is taking a break right now. These pages can help:\n\n${links}`;
+  const links = [c > 0 && `- [${say.calculator(calc.name)}](/calculators/${calc.slug})`, s > 0 && `- [${serv.title}](/${serv.slug})`, `- [${say.team}](/contact)`].filter(Boolean).join("\n");
+  const intro = answer && say.english && !/\p{Script=Devanagari}/u.test(answer) ? `${say.english}\n\n` : "";
+  return `${intro}${answer}${say.resting}\n\n${links}`;
 }

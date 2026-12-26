@@ -8,9 +8,9 @@ export async function GET(request, { params }) {
   try {
     const p = await getPicture(id, currentUser);
     if (!p) return none();
-    return new Response(p.bytes, { headers: { "Content-Type": p.type, "Cache-Control": p.isPublic ? "public, max-age=3600" : "private, no-store", "Content-Security-Policy": "default-src 'none'" } });
+    return new Response(p.bytes, { headers: { "Content-Type": p.type, "Cache-Control": p.isPublic ? "public, max-age=3600, s-maxage=3600" : "private, no-store", "Content-Security-Policy": "default-src 'none'" } });
   } catch (e) {
     console.error("Picture not loaded.", e.message);
-    return none();
+    return new Response("Not available right now", { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" } });
   }
 }

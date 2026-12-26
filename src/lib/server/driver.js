@@ -16,6 +16,9 @@ const SCHEMA_VERSION = "4";
 function pgConfig() {
   const u = new URL(process.env.SUPABASE_DB_URL), local = ["localhost", "127.0.0.1"].includes(u.hostname);
   u.search = ""; // options such as sslmode=disable in the link must not weaken the connection
+  // Port 5432 of the Supabase pooler allows only a few connections in total. On Vercel every small server opens its own,
+  // so pictures and pages failed at busy moments. Port 6543 shares the connections.
+  if (process.env.VERCEL && u.hostname.endsWith(".pooler.supabase.com") && (u.port || "5432") === "5432") u.port = "6543";
   const file = "certs/supabase-ca.crt", ca = process.env.SUPABASE_DB_CA || (existsSync(file) ? readFileSync(file, "utf8") : undefined);
   return {
     connectionString: u.href, ssl: local ? false : { rejectUnauthorized: true, ca },

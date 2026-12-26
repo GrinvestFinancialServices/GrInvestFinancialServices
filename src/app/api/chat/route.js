@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { cookies } from "next/headers";
+import { chatLanguage, chatReplies } from "@/lib/chat-text";
 import { hasPrivateNumber, manyLines } from "@/lib/enquiry";
 import { aiReady, client, common, countMessage, recordUsage, runTool, simpleAnswer, spentToday, systemPrompt, toolsFor } from "@/lib/server/ai";
 import { configured, open, seal, sha, token } from "@/lib/server/crypto";
@@ -21,7 +22,7 @@ const saveChat = (id, c) => query(
   [sha(id), Date.now(), c.turns, c.enquired ? 1 : 0, seal(JSON.stringify(c.messages.slice(-24)), "chat")]);
 
 /** Asks the model, runs the tools it needs, and sends the text to the visitor as it arrives. */
-async function answer({ chat, system, tools, send, signal }) {
+async function answer({ chat, system, tools, send, signal, say }) {
   const messages = chat.messages.slice(-24).map((m) => ({ role: m.role, content: m.text }));
   while (messages[0].role !== "user") messages.shift();
   let said = "";
@@ -33,7 +34,7 @@ async function answer({ chat, system, tools, send, signal }) {
     stream.on("text", (t) => { said += t; send({ text: t }); });
     const m = await stream.finalMessage();
     await recordUsage("assistant", m.usage);
-    if (m.stop_reason === "refusal") { const t = `${said ? "\n\n" : ""}I cannot help with that here. Please [talk to our team](/contact).`; send({ text: t }); return said + t; }
+    if (m.stop_reason === "refusal") { const t = `${said ? "\n\n" : ""}${say.refused}`; send({ text: t }); return said + t; }
     if (m.stop_reason !== "tool_use") { if (m.stop_reason === "max_tokens") send({ text: " …" }); return said; }
     send({ status: "working" });
     const calls = m.content.filter((b) => b.type === "tool_use");
@@ -53,32 +54,32 @@ async function answer({ chat, system, tools, send, signal }) {
 export async function POST(request) {
   const { body, error } = await jsonRequest(request, 8_000);
   if (error) return error;
-  const text = manyLines(body.message);
-  if (!text || text.length > 800) return reply(422, { error: "Please write a message of up to 800 characters." });
+  const text = manyLines(body.message), lang = chatLanguage(body.lang), say = chatReplies[lang];
+  if (!text || text.length > 800) return reply(422, { error: say.length });
 
   const settings = await getSettings();
-  if (!settings.aiOn) return reply(503, { error: "The assistant is switched off. Please use the contact form." });
+  if (!settings.aiOn) return reply(503, { error: say.off });
   try {
     const who = visitor(request.headers);
-    if (await tooMany(`chat:${who}`, 12, 60_000) || await tooMany(`chat-day:${who}`, 100, DAY * 1000)) return reply(429, { error: "You are sending messages very quickly. Please wait a little and try again." });
+    if (await tooMany(`chat:${who}`, 12, 60_000) || await tooMany(`chat-day:${who}`, 100, DAY * 1000)) return reply(429, { error: say.fast });
   } catch (e) {
     console.error("Chat: database error.", e.message);
-    return reply(503, { error: "The assistant is not available right now. Please use the contact form." });
+    return reply(503, { error: say.down });
   }
-  if (hasPrivateNumber(text)) return reply(200, { text: "For your safety, please do not share your PAN, Aadhaar, card number, password or OTP here. I have not saved or sent that message. Please ask again without it." });
+  if (hasPrivateNumber(text)) return reply(200, { text: say.private });
 
   const jar = await cookies();
   let id = jar.get("chat")?.value;
   try {
-    if (!aiReady() || !configured() || (await spentToday()) >= settings.aiBudget || !(await countMessage(settings.aiMessages))) return reply(200, { text: await simpleAnswer(text) });
+    if (!aiReady() || !configured() || (await spentToday()) >= settings.aiBudget || !(await countMessage(settings.aiMessages))) return reply(200, { text: await simpleAnswer(text, lang) });
     await cleanUp();
     let chat = body.fresh === true ? null : await loadChat(id);
     if (!chat) { id = token(); chat = { turns: 0, enquired: false, messages: [] }; }
-    if (chat.turns >= settings.aiPerChat) return reply(200, { text: "We have covered a lot in this chat. Please start a new chat, or [talk to our team](/contact) for personal help." });
+    if (chat.turns >= settings.aiPerChat) return reply(200, { text: say.long });
     jar.set("chat", id, cookie);
 
     const page = /^\/[a-z0-9/-]{0,80}$/.test(body.page) ? body.page : "/";
-    chat.messages.push({ role: "user", text: `${text}\n\n(Open page: ${page})` });
+    chat.messages.push({ role: "user", text: `${text}\n\n(Open page: ${page}. Chat language: ${lang === "hi" ? "Hindi" : "English"})` });
     chat.turns += 1;
     chat.said = chat.messages.filter((m) => m.role === "user").map((m) => m.text).join("\n");
     const [system, tools] = [await systemPrompt(settings), toolsFor(await getOffer())];
@@ -88,16 +89,16 @@ export async function POST(request) {
       async start(ctrl) {
         const send = (o) => { try { ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the visitor closed the page */ } };
         try {
-          const said = await answer({ chat, system, tools, send, signal: AbortSignal.any([request.signal, AbortSignal.timeout(85_000)]) });
+          const said = await answer({ chat, system, tools, send, say, signal: AbortSignal.any([request.signal, AbortSignal.timeout(85_000)]) });
           chat.messages.push({ role: "assistant", text: said || "…" });
           await saveChat(id, chat);
-          if (!said) send({ error: "I could not finish that answer. Please try again." });
+          if (!said) send({ error: say.unfinished });
         } catch (e) {
           if (e instanceof Anthropic.RateLimitError) console.error("Chat: rate limit of the AI provider reached.");
           else if (e instanceof Anthropic.AuthenticationError) console.error("Chat: the AI key was refused.");
           else if (!request.signal.aborted) console.error("Chat: answer failed.", e instanceof Anthropic.APIError ? e.status : e.name);
           if (chat.enquired) await saveChat(id, { ...chat, messages: chat.messages.slice(0, -1) }).catch(() => {});
-          send({ error: "The assistant could not answer just now. Please try again, or use the contact form." });
+          send({ error: say.failed });
         }
         try { ctrl.close(); } catch { /* already closed */ }
       },
@@ -105,6 +106,6 @@ export async function POST(request) {
     return new Response(out, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" } });
   } catch (e) {
     console.error("Chat failed.", e.message);
-    return reply(503, { error: "The assistant is not available right now. Please use the contact form." });
+    return reply(503, { error: say.down });
   }
 }

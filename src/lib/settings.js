@@ -18,7 +18,7 @@ export const settingGroups = [
   ["Google", [["ga", "Google Analytics 4 ID", "ga", "e.g. G-XXXXXXXXXX. It loads only after a visitor accepts."], ["gsc", "Search Console verification code", "text", "Only the content value of the HTML tag."]]],
 ];
 export const aiSettings = [
-  ["aiOn", "AI assistant is on", "switch"], ["aiWelcome", "Welcome message", "area"], ["aiMessages", "Messages allowed per day (whole website)", "number"], ["aiPerChat", "Messages allowed per conversation", "number"],
+  ["aiOn", "AI assistant is on", "switch"], ["aiWelcome", "Welcome message in English", "area"], ["aiWelcomeHi", "Welcome message in Hindi", "area"], ["aiMessages", "Messages allowed per day (whole website)", "number"], ["aiPerChat", "Messages allowed per conversation", "number"],
   ["aiBudget", "Spending limit per day (US dollars)", "decimal", "The assistant stops for the day when the estimated cost reaches this amount."],
 ];
 
@@ -28,13 +28,18 @@ export const defaults = {
   clients: 500, experience: 8, featured: "100822,101525,101349", samples: true,
   arn: "", officer: "", portfolio: false, ga: "", gsc: "",
   aiOn: true, aiMessages: 300, aiPerChat: 20, aiBudget: 3,
-  aiWelcome: "Namaste! Welcome to GRINVEST Financial Services. Main aapka AI Financial Assistant hoon. Aapko Mutual Funds, SIP, Insurance, Retirement Planning, Loan Calculators ya Financial Planning ke baare mein jaankari chahiye? Main aapki help kar sakta hoon.",
+  aiWelcome: "Hello! Welcome to GRINVEST Financial Services. I am your AI Financial Assistant. Would you like to know about mutual funds, SIP, insurance, retirement planning, loan calculators or financial planning? I am here to help.",
+  aiWelcomeHi: "नमस्ते! GRINVEST Financial Services में आपका स्वागत है। मैं आपका AI फ़ाइनेंशियल असिस्टेंट हूं। क्या आपको म्यूचुअल फंड, SIP, इंश्योरेंस, रिटायरमेंट प्लानिंग, लोन कैलकुलेटर या फ़ाइनेंशियल प्लानिंग के बारे में जानकारी चाहिए? मैं आपकी मदद के लिए यहां हूं।",
 };
+
+// The first welcome message mixed two languages. Where it is still saved, the English one takes its place.
+const oldWelcome = "Namaste! Welcome to GRINVEST Financial Services. Main aapka AI Financial Assistant hoon. Aapko Mutual Funds, SIP, Insurance, Retirement Planning, Loan Calculators ya Financial Planning ke baare mein jaankari chahiye? Main aapki help kar sakta hoon.";
 
 /** The settings from the rows of the settings table. Missing ones have their starting value. */
 export function readSettings(rows) {
   const all = Object.fromEntries(rows.map((r) => [r.key, r.value])), s = { ...defaults };
   for (const [k, v] of Object.entries(defaults)) if (k in all) s[k] = typeof v === "boolean" ? all[k] === "1" : typeof v === "number" ? Number(all[k]) : all[k];
+  if (s.aiWelcome === oldWelcome) s.aiWelcome = defaults.aiWelcome;
   return s;
 }
 
@@ -46,7 +51,7 @@ export function checkSetting(key, type, raw) {
   if (type === "switch") return { value: raw === "on" ? "1" : "0" };
   const v = String(raw ?? "").replace(/\r/g, "").trim();
   const bad = (error) => ({ error });
-  if (type === "area") return v.length > 1000 ? bad("Use 1000 characters or fewer.") : key === "aiWelcome" && !v ? bad("Please write a welcome message.") : { value: v };
+  if (type === "area") return v.length > 1000 ? bad("Use 1000 characters or fewer.") : key.startsWith("aiWelcome") && !v ? bad("Please write a welcome message.") : { value: v };
   if (/[\n\u0000-\u001f]/.test(v) || v.length > 200) return bad("Please check this value.");
   if (type === "number" || type === "decimal") {
     const n = Number(v), [lo, hi] = ranges[key];

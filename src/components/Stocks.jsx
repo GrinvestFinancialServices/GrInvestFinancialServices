@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import StockFrame from "./StockFrame";
 
 // Share prices from TradingView's free widgets. They show end-of-day BSE prices; NSE symbols (Nifty) are blocked there,
 // and real-time prices need a paid licence from the exchange. Only a frame is used, so no outside script runs on this site.
@@ -16,10 +17,7 @@ const groups = [
 
 function Frame({ widget, settings, title, className }) {
   const { locale, ...rest } = { ...base, width: "100%", height: "100%", ...settings };
-  return (
-    <iframe src={`https://www.tradingview-widget.com/embed-widget/${widget}/?locale=${locale}#${encodeURIComponent(JSON.stringify(rest))}`} title={title} loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" className={`block w-full border-0 ${className}`} />
-  );
+  return <StockFrame src={`https://www.tradingview-widget.com/embed-widget/${widget}/?locale=${locale}#${encodeURIComponent(JSON.stringify(rest))}`} title={title} className={className} />;
 }
 
 /** Moving line of prices. */
