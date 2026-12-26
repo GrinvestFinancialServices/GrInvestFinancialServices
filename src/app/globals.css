@@ -95,6 +95,14 @@ body {
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 
+/* Phones: the first screen shows the whole hero, with the photo in the height that the text leaves free.
+   7.25rem is the contact bar plus the menu bar. The picture is never narrower than the screen. */
+@media (width < 40rem) {
+  .hero-fit { display: flex; flex-direction: column; min-height: calc(100vh - 7.25rem); min-height: calc(100svh - 7.25rem); }
+  .hero-photo { flex: 1 0 55.1vw; max-height: 73.8vw; container-type: size; }
+  .hero-scene { --w: clamp(100cqw, 181.67cqh, 134cqw); position: absolute; bottom: 0; left: calc((100cqw - var(--w)) * 0.647); width: var(--w); }
+}
+
 /* Menu for phones and tablets, sliding in from the right */
 .sidebar { position: fixed; inset: 0 0 0 auto; width: min(22.5rem, 88vw); height: 100dvh; max-height: none; max-width: none; margin: 0; border: 0; padding: 0; overflow: hidden; background: #fff; color: var(--color-ink); border-radius: 1.5rem 0 0 1.5rem; box-shadow: -1.5rem 0 3rem rgb(13 20 64 / 0.3); transform: translateX(105%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), overlay 0.35s allow-discrete, display 0.35s allow-discrete; }
 .sidebar[open] { transform: none; }

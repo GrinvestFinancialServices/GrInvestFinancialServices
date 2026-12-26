@@ -27,7 +27,7 @@ const statsFor = (s, t) => [
 function Scene({ c }) {
   const site = useSite();
   return (
-    <div className="relative aspect-[545/300] w-[134%] -ml-[22%] sm:ml-0 sm:w-full">
+    <div className="hero-scene relative aspect-[545/300] sm:w-full">
       <svg viewBox="0 0 545 300" className="absolute inset-0 size-full" aria-hidden="true">
         <defs>
           <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fffdf8" /><stop offset="1" stopColor="#fbe6bd" /></linearGradient>
@@ -68,7 +68,7 @@ function Scene({ c }) {
       </svg>
 
       <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, ease, delay: 0.8 }}
-        className="absolute top-[67%] left-[49.5%] flex h-[27%] w-[41.5%] flex-col justify-center rounded-[1.1rem] bg-linear-to-r from-[#f7e3bd]/95 to-[#fffaf0]/95 pl-[11.5%] shadow-lift">
+        className="absolute top-[67%] left-[49.5%] flex max-sm:hidden h-[27%] w-[41.5%] flex-col justify-center rounded-[1.1rem] bg-linear-to-r from-[#f7e3bd]/95 to-[#fffaf0]/95 pl-[11.5%] shadow-lift">
         <p className="flex items-center gap-1.5 font-serif text-[1.03rem] leading-tight font-extrabold whitespace-nowrap text-navy sm:text-[1.5rem] sm:tracking-[-0.02em]">
           {c.name} <BadgeCheck className="size-4 fill-gold text-white sm:size-6" />
         </p>
@@ -87,32 +87,45 @@ function Scene({ c }) {
   );
 }
 
+/** Phones: the name at the bottom left, so the assistant button does not cover it. */
+function NameTag({ c }) {
+  const site = useSite();
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.8 }}
+      className="absolute bottom-3 left-4 z-10 max-w-[calc(100%-7rem)] rounded-2xl bg-linear-to-r from-[#fffaf0]/95 to-[#f7e3bd]/95 px-3.5 py-2 text-navy shadow-lift sm:hidden">
+      <p className="flex items-center gap-1.5 font-serif text-[1.05rem] leading-tight font-extrabold">{c.name} <BadgeCheck className="size-4 shrink-0 fill-gold text-white" /></p>
+      <p className="mt-0.5 text-[0.78rem] leading-tight font-semibold">{c.role}</p>
+      <p className="mt-0.5 flex items-center gap-1 text-[0.74rem] leading-tight font-semibold"><MapPin className="size-3 shrink-0 text-gold" /> {site.location}</p>
+    </motion.div>
+  );
+}
+
 /** @param c text and pictures, @param stats words below the numbers */
 export default function Hero({ c, stats: words }) {
   const stats = statsFor(useSite(), words);
   return (
     <section id="home" className="relative isolate">
       <Waves id="w-hero" className="top-10 left-0 h-full w-[7rem] max-xl:hidden" />
-      <div className="mx-auto max-w-[90rem] xl:relative xl:h-[28.75rem]">
-        <div className="px-4 pt-8 pb-6 sm:px-8 xl:relative xl:z-10 xl:w-[42rem] xl:pt-[2.7rem] xl:pr-0 xl:pl-[7.2rem]">
-          <motion.p {...rise(0)} className="text-[0.84rem] font-extrabold tracking-[0.2em] text-gold uppercase sm:text-[1.03rem]">{c.kicker}</motion.p>
-          <motion.h1 {...rise(1)} className="mt-2 font-serif text-[2.35rem] leading-[1.06] font-extrabold tracking-[-0.03em] text-navy sm:text-[3.1rem] xl:mt-3 xl:text-[3.5rem] xl:whitespace-nowrap">
+      <div className="hero-fit mx-auto max-w-[90rem] xl:relative xl:h-[28.75rem]">
+        <div className="px-4 pt-3 pb-4 max-sm:my-auto sm:px-8 sm:pt-8 sm:pb-6 xl:relative xl:z-10 xl:w-[42rem] xl:pt-[2.7rem] xl:pr-0 xl:pl-[7.2rem]">
+          <motion.p {...rise(0)} className="text-[0.78rem] font-extrabold tracking-[0.18em] sm:tracking-[0.2em] text-gold uppercase sm:text-[1.03rem]">{c.kicker}</motion.p>
+          <motion.h1 {...rise(1)} className="mt-2 font-serif text-[clamp(1.85rem,min(5.3svh,10vw),2.35rem)] leading-[1.06] font-extrabold tracking-[-0.03em] text-navy sm:text-[3.1rem] xl:mt-3 xl:text-[3.5rem] xl:whitespace-nowrap">
             <Lines>{c.title}</Lines> {c.accent && <em className="bg-linear-to-r from-[#b87a12] via-[#e2a83c] to-[#b87a12] bg-clip-text pr-1 text-transparent">{c.accent}</em>} {c.after && <><br />{c.after}</>}
           </motion.h1>
-          <motion.p {...rise(2)} className="mt-3 max-w-[26rem] text-[1.05rem] leading-relaxed font-medium text-navy xl:mt-4">
-            {c.topics.map((t, i) => <Fragment key={t}>{i > 0 && <i className="mx-1.5 not-italic">|</i>} {t} </Fragment>)}
+          <motion.p {...rise(2)} className="mt-2 max-w-[26rem] text-[0.9rem] leading-snug font-medium text-navy sm:mt-3 sm:text-[1.05rem] sm:leading-relaxed xl:mt-4">
+            {c.topics.map((t, i) => <Fragment key={t}>{i > 0 && <i className="mx-0.5 not-italic sm:mx-1.5">|</i>} {t} </Fragment>)}
           </motion.p>
-          <motion.div {...rise(3)} className="mt-5 flex flex-wrap gap-3 xl:mt-6 xl:gap-x-4">
+          <motion.div {...rise(3)} className="mt-3.5 flex flex-wrap gap-2 max-sm:*:flex-auto max-sm:*:gap-1.5 max-sm:*:px-2.5 max-sm:*:text-[0.86rem] sm:mt-5 sm:gap-3 xl:mt-6 xl:gap-x-4">
             <SipButton />
-            <Link href="/services" className="btn btn-navy">{c.services} <ArrowRight className="go size-4" /></Link>
+            <Link href="/services" className="btn btn-navy max-sm:order-1">{c.services} <ArrowRight className="go size-4" /></Link>
             <Link href={bookHref} className="btn btn-line"><CalendarDays className="size-4 text-gold" /> {c.consult}</Link>
           </motion.div>
         </div>
-        <div className="overflow-hidden xl:absolute xl:top-0 xl:right-0 xl:w-[58%]"><Scene c={c} /></div>
+        <div className="hero-photo relative overflow-hidden xl:absolute xl:top-0 xl:right-0 xl:w-[58%]"><Scene c={c} /><NameTag c={c} /></div>
       </div>
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-8 xl:px-[5rem]">
-        <motion.ul {...rise(5)} className="panel relative z-10 -mt-2 grid grid-cols-2 gap-y-5 px-3 py-5 sm:grid-cols-3 xl:mt-6 xl:h-[7rem] xl:grid-cols-[1.15fr_1fr_1.1fr_1.05fr_.85fr] xl:items-center xl:px-8 xl:py-0">
+        <motion.ul {...rise(5)} className="panel relative z-10 mt-4 grid sm:-mt-2 grid-cols-2 gap-y-5 px-3 py-5 sm:grid-cols-3 xl:mt-6 xl:h-[7rem] xl:grid-cols-[1.15fr_1fr_1.1fr_1.05fr_.85fr] xl:items-center xl:px-8 xl:py-0">
           {stats.map(({ icon: Icon, big, small, lead, words }, i) => (
             <li key={small} className={`flex items-center gap-3 px-2 xl:justify-center ${i ? "xl:border-l xl:border-navy/40" : ""} ${i === 4 ? "max-sm:col-span-2" : ""}`}>
               <Icon className="size-9 shrink-0 text-gold xl:size-[2.6rem]" strokeWidth={1.6} />
