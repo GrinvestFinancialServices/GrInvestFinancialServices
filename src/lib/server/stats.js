@@ -32,7 +32,7 @@ export async function readStats(from, to) {
   const [totals, days, enquiries, booked, since, all, requests] = await Promise.all([
     query("SELECT kind, name, SUM(n) n FROM stats WHERE day >= ? AND day <= ? GROUP BY kind, name ORDER BY SUM(n) DESC", [from, to]), query("SELECT day, kind, SUM(n) n FROM stats WHERE day >= ? AND day <= ? AND kind IN ('view','visitor') GROUP BY day, kind", [from, to]),
     query("SELECT service, COUNT(*) n FROM enquiries WHERE at >= ? AND at < ? GROUP BY service ORDER BY COUNT(*) DESC", [start, end]), query("SELECT topic, COUNT(*) n FROM appointments WHERE at >= ? AND at < ? GROUP BY topic ORDER BY COUNT(*) DESC", [start, end]),
-    first("SELECT MIN(day) day FROM stats"), query("SELECT at FROM enquiries WHERE at >= ?", [new Date(Date.now() - 366 * 86_400_000).toISOString()]),
+    first("SELECT MIN(day) AS day FROM stats"), query("SELECT at FROM enquiries WHERE at >= ?", [new Date(Date.now() - 366 * 86_400_000).toISOString()]),
     query("SELECT service, COUNT(*) n FROM service_requests WHERE at >= ? AND at < ? GROUP BY service ORDER BY COUNT(*) DESC", [start, end]),
   ]);
   const of = (kind) => totals.filter((r) => r.kind === kind).map((r) => [r.name, Number(r.n)]), months = {};
