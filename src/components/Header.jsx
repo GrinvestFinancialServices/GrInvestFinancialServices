@@ -47,11 +47,11 @@ export default function Header() {
         <div className="mx-auto flex h-[4.4rem] max-w-[90rem] items-center justify-between px-4 xl:h-[4.7rem] xl:pr-[4.6rem] xl:pl-[7.2rem]">
           <Link href="/" aria-label="GRINVEST home" className="shrink-0"><Logo className="max-xl:scale-90 max-xl:origin-left" /></Link>
 
-          <nav aria-label="Main" className="hidden xl:block">
-            <ul className="flex items-center gap-1 text-[0.93rem] font-bold text-navy">
+          <nav aria-label="Main" className="hidden shrink-0 xl:block">
+            <ul className="flex items-center gap-[.1rem] text-[0.93rem] font-bold whitespace-nowrap text-navy">
               {nav.map((n) => (
                 <li key={n.href} className="group relative">
-                  <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className="relative flex items-center gap-1 rounded-xl px-3 py-2 transition hover:text-gold">
+                  <Link href={n.href} aria-current={path === n.href ? "page" : undefined} className="relative flex items-center gap-1 rounded-xl px-[.6rem] py-2 transition hover:text-gold">
                     {isActive(n) && (
                       <motion.span layoutId="nav" className="absolute inset-0 -z-10 rounded-xl bg-linear-to-b from-[#fdf0cf] to-[#fbe3a8] shadow-[0_.25rem_.6rem_-.2rem_rgb(184_122_18/.4)]" transition={{ type: "spring", stiffness: 350, damping: 32 }} />
                     )}
@@ -59,7 +59,7 @@ export default function Header() {
                     {n.items && <ChevronDown className="size-3.5 transition group-hover:rotate-180" />}
                   </Link>
                   {n.items && (
-                    <ul className="invisible absolute top-full left-0 max-h-[calc(100dvh-9rem)] w-60 overflow-y-auto translate-y-2 rounded-2xl border border-[#eceaf7] bg-white p-2 opacity-0 shadow-lift transition duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                    <ul className="invisible absolute top-full left-0 whitespace-normal max-h-[calc(100dvh-9rem)] w-60 overflow-y-auto translate-y-2 rounded-2xl border border-[#eceaf7] bg-white p-2 opacity-0 shadow-lift transition duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                       {n.items.map(([label, href]) => (
                         <li key={href}><Link href={href} className="block rounded-xl px-3 py-2 hover:bg-[#fdf3da] hover:text-gold">{label}</Link></li>
                       ))}
