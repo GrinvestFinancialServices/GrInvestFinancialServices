@@ -11,6 +11,9 @@ export const oldTitles = {
 export const company = `${site.url}/#company`;
 export const shareImage = "/images/share.jpg"; // 1200 x 630, for link previews in WhatsApp, Facebook and LinkedIn
 
+/** Link preview. Title and description come from each page. "./" is the address of the page itself. */
+export const share = { siteName: "GRINVEST", locale: "en_IN", type: "website", url: "./", images: [{ url: shareImage, width: 1200, height: 630, alt: site.name }] };
+
 /** Structured data of a free calculator or tool. */
 export const appData = (name, description, path) => ({
   "@type": "WebApplication", name, description, url: `${site.url}${path}`, applicationCategory: "FinanceApplication", operatingSystem: "Any", browserRequirements: "Needs JavaScript", isAccessibleForFree: true, inLanguage: "en-IN",

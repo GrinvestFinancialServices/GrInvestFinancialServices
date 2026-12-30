@@ -4,7 +4,7 @@ import { query } from "./db";
 import { site, withLinks } from "@/lib/site";
 import { defaults, readSettings } from "@/lib/settings";
 import { changes, fill } from "@/lib/content/check";
-import { oldTitles } from "@/lib/seo";
+import { oldTitles, share } from "@/lib/seo";
 import { completeOrder, findPage, oldTexts, originals, ownService, policyLines } from "@/lib/content/pages";
 import { portfolio, services } from "@/lib/content/services";
 import { withoutPlace } from "@/lib/content/place";
@@ -55,7 +55,7 @@ export const getContent = cache(async (slug) => { const all = fill(await getRaw(
 /** Title, description and address for search engines. */
 export async function metaFor(slug) {
   const { seo } = await getContent(slug);
-  return { title: slug === "home" ? { absolute: seo.title } : seo.title, description: seo.desc, alternates: { canonical: (await getPage(slug)).view } };
+  return { title: slug === "home" ? { absolute: seo.title } : seo.title, description: seo.desc, alternates: { canonical: (await getPage(slug)).view }, ...(slug === "home" && { openGraph: { ...share, url: "/" } }) }; // on Vercel "./" would be /index here
 }
 
 async function serviceOf(slug, live) {
