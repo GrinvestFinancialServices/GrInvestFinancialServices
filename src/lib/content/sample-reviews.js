@@ -1,7 +1,5 @@
-// PLACEHOLDER REVIEWS. These people and quotes are not real clients.
-// `npm run data -- samples` puts them in the reviews table with the source "sample". On the website they
-// carry a "Sample review" tag, never count in the average, and disappear when the owner turns off
-// "Show the sample testimonials" or deletes them in the admin panel.
+// PLACEHOLDER REVIEWS for tests of the admin panel. These people and quotes are not real clients.
+// `npm run data -- samples` puts them in the reviews table with the source "sample". The website never shows that source.
 export const sampleReviews = [
   { name: "Rohit Sharma", topic: "Mutual Funds & SIP", text: "Excellent guidance on mutual funds and financial planning. A very professional and trustworthy experience." },
   { name: "Neha Verma", topic: "Retirement Planning", text: "Helped me plan for my retirement and my child’s education. Highly recommended for long-term financial planning." },

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Clock, UserRoundCheck } from "lucide-react";
+import { shareImage } from "@/lib/seo";
 import { ContactButtons, JsonLd, Note, PageHero, wrap } from "@/components/Page";
 import Share from "@/components/Share";
 import { readArticle } from "@/lib/server/article";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }) {
   const p = await getPost((await params).slug);
   if (!p) return {};
   const title = p.seo_title || p.title, description = p.seo_desc || p.excerpt;
-  return { title, description, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { type: "article", title, description, publishedTime: p.published, modifiedTime: p.updated, images: [p.image || "/images/family.webp"] } };
+  return { title, description, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { siteName: "GRINVEST", locale: "en_IN", url: `/blog/${p.slug}`, type: "article", title, description, publishedTime: p.published, modifiedTime: p.updated, images: [p.image || shareImage] } };
 }
 
 const Contents = ({ heads }) => <ol className="space-y-1 border-l-2 border-[#ececf6]">{heads.map((h) => <li key={h.id}><a href={`#${h.id}`} className="-ml-0.5 block border-l-2 border-transparent py-1.5 pl-4 leading-snug font-semibold text-navy hover:border-gold hover:text-gold">{h.text}</a></li>)}</ol>;
@@ -23,7 +24,7 @@ const Contents = ({ heads }) => <ol className="space-y-1 border-l-2 border-[#ece
 export default async function PostPage({ params }) {
   const p = await getPost((await params).slug);
   if (!p) notFound();
-  const more = (await getPosts(5)).filter((x) => x.id !== p.id).slice(0, 3), { html, heads, minutes } = readArticle(p.body), url = `${site.url}/blog/${p.slug}`;
+  const more = (await getPosts()).filter((x) => x.id !== p.id).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 3), { html, heads, minutes } = readArticle(p.body), url = `${site.url}/blog/${p.slug}`;
   return (
     <main id="main">
       <PageHero tone="cream" narrow kicker={p.title} title={p.title} text={p.excerpt} trail={[["Blog", "/blog"]]} />
@@ -44,7 +45,7 @@ export default async function PostPage({ params }) {
       </div>
       {more.length > 0 && <section className={`${wrap} pb-14 xl:pb-24`}><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><h2 className="h2">Read <em className="text-gold">next</em></h2><Link href="/blog" className="btn btn-line">All Articles</Link></div>
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{more.map((m) => <li key={m.id}><Link href={`/blog/${m.slug}`} className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1.5 hover:shadow-lift"><span className="block overflow-hidden"><Image src={m.image || "/images/family.webp"} alt="" width={800} height={409} unoptimized={m.image.startsWith("/api/")} sizes="(min-width:1280px) 30vw, (min-width:640px) 45vw, 95vw" className="aspect-[2/1] w-full object-cover transition duration-700 group-hover:scale-105" /></span><span className="flex flex-1 flex-col p-6">{m.category && <span className="mb-3 self-start rounded-full bg-[#f0eefb] px-3 py-1 text-[0.85rem] font-bold text-navy">{m.category}</span>}<span className="text-[1.2rem] leading-[1.3] font-extrabold text-navy">{m.title}</span></span></Link></li>)}</ul></section>}
-      <JsonLd data={{ "@type": "BlogPosting", headline: p.title, description: p.excerpt, image: `${site.url}${p.image || "/images/family.webp"}`, datePublished: p.published, dateModified: p.updated, author: { "@type": "Organization", name: site.name }, publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/images/logo.svg` } }, mainEntityOfPage: `${site.url}/blog/${p.slug}` }} />
+      <JsonLd data={{ "@type": "BlogPosting", headline: p.title, description: p.excerpt, image: `${site.url}${p.image || "/images/family.webp"}`, datePublished: p.published, dateModified: p.updated, author: { "@type": "Organization", name: site.name, url: site.url }, publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/images/logo.svg` } }, mainEntityOfPage: `${site.url}/blog/${p.slug}` }} />
     </main>
   );
 }

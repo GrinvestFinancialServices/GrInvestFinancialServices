@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
-import { LayoutGrid, LoaderCircle, Table2, X } from "lucide-react";
+import { LayoutGrid, LoaderCircle, Table2, Trash2, X } from "lucide-react";
 
 /** Table or grid. Until the person chooses, `view` follows the screen: grid on phones, table on laptops. The choice stays in this browser. */
 export function useView(key) {
@@ -47,3 +47,5 @@ export function IconAction({ icon: Icon, label, tone, action, fields, confirm, d
     {state && !state.ok && !pending && <span role="alert" className="font-semibold text-[#b02a20]">{state.message}</span>}
   </>);
 }
+/** The delete button for lists made on the server: an icon cannot be handed from there to the browser. */
+export const DeleteIcon = (props) => <IconAction icon={Trash2} tone="bad" {...props} />;

@@ -45,7 +45,7 @@ export function StockNote() {
   return (
     <p className="flex items-start gap-2 text-[0.9rem] leading-relaxed font-medium">
       <Info className="mt-0.5 size-4 shrink-0 text-gold" />
-      <span>BSE prices from the end of the trading day, not live prices. Charts by <a href="https://www.tradingview.com/markets/indices/quotes-india/" target="_blank" rel="noopener noreferrer nofollow" className="underline">TradingView</a>. The companies are examples and not recommendations.</span>
+      <span>BSE prices from the end of the trading day, not live prices. Charts by <a href="https://www.tradingview.com/markets/stocks-india/" target="_blank" rel="noopener noreferrer nofollow" className="underline">TradingView</a>. The companies are examples and not recommendations.</span>
     </p>
   );
 }

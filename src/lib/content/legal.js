@@ -5,13 +5,17 @@ export const legalPages = {
     body: (s) => `GRINVEST Financial Services LLP (“GRINVEST”, “we”) respects your privacy. This policy explains what we collect on this website, why we need it and the choices you have.
 
 ## What we collect
-- **Enquiry forms:** your name, mobile number, email, the service you choose and your message. Corporate enquiries also include the company name and the number of employees.
+- **Enquiry forms:** your name, mobile number, email, the service you choose and your message. Corporate enquiries also include the company name and the number of employees. Registrations to join our team also include your city and work experience.
 - **Reviews:** your name, rating, review and photo, if you add one.
+- **Newsletter:** your email address and the topics you choose. We send newsletters only after you confirm the address, and we record whether an email was sent.
 - **AI assistant:** the messages in your conversation.
+- **Appointments:** your name, mobile number, email if you give it, the consultation type, date, time and your message.
+- **Mutual Fund Service Centre:** your name, mobile number, email if you give it and the details of the service, such as scheme, folio number and amount. For a bank change we ask only for the bank name and the last four digits. If you verify your email, also an unfinished form and the documents you attach.
+- **Calculators, Financial Health Check, planning report and PDF reports:** the figures and the name you enter stay in your browser. We do not receive or store them.
 - **Security records:** a coded form of your internet address, which we use to stop spam and misuse.
-- **Website statistics:** only if you accept them in the cookie notice.
+- **Website statistics:** daily totals of page views, calculator use, PDF downloads and clicks on the WhatsApp and call buttons. They use no cookies and do not identify you. Google Analytics loads only if you accept it in the cookie notice.
 
-Please do not share your PAN, Aadhaar, bank details, card numbers, passwords or OTP through this website. We will never ask for them here.
+Please do not share your PAN, Aadhaar, full bank account numbers, card numbers, passwords or OTP through this website. We will never ask for them here.
 
 ## How we use it
 - To reply to your enquiry and provide the service you asked for.
@@ -21,24 +25,28 @@ Please do not share your PAN, Aadhaar, bank details, card numbers, passwords or 
 We ask for your consent in the form. We do not sell your information, and we do not use enquiries to train AI models.
 
 ## Who can see it
-Only authorised people at GRINVEST can open enquiries. We use service providers for hosting, the database, picture storage, email, spreadsheets and the AI assistant. They process information for us under their own terms. We may also share information when the law requires it.
+Only authorised people at GRINVEST can open enquiries. We use service providers for hosting, the database, picture storage, email, spreadsheets and the AI assistant. They process information for us under their own terms. Our emails go out through Brevo, an email service from France. It receives the address and the content of each email, and it can record whether an email was opened and which link was clicked. We may also share information when the law requires it.
 
-When you use the AI assistant, your messages are sent securely to our AI provider, Anthropic, to create the answer. The provider may keep them for a limited time, currently up to 30 days, for safety and legal reasons. See our [AI Usage Policy](/ai-usage-policy).
+When you use the AI assistant, your messages are sent securely to our AI provider, Groq, to create the answer. The provider may keep them for a limited time, currently up to 30 days, for safety and legal reasons. See our [AI Usage Policy](/ai-usage-policy).
 
 The share market charts come from TradingView. When a chart loads, TradingView receives your internet address and the address of this website. TradingView states that its charts do not set cookies.
+
+Our videos play from YouTube. The player loads only after you click on a video. YouTube (Google) then receives your internet address and may store data in your browser, under its own privacy policy.
 
 If you open a partner website such as AssetPlus, its own privacy policy applies.
 
 ## How long we keep it
-- Enquiries on this website: until we no longer need them or you ask us to delete them, unless the law requires longer.
+- Enquiries and appointments on this website: until we no longer need them or you ask us to delete them, unless the law requires longer.
 - AI conversations on this website: deleted about 24 hours after your last message.
+- Service Centre: unfinished forms and their documents for 14 days. Documents of a request until about 30 days after it is closed. Requests until we no longer need them or you ask us to delete them, unless the law requires longer.
+- Newsletter: until you unsubscribe. We then delete the address and keep only a coded mark, so that it is not added again by mistake. Addresses that were never confirmed: 7 days.
 - Reviews: until you ask us to remove them.
 
 ## How we protect it
-The website uses encrypted connections. Enquiries are stored in encrypted form, and staff accounts are protected by a password and sign out automatically. No system is completely secure, but we work to reduce the risk.
+The website uses encrypted connections. Enquiries, service requests and attached documents are stored in encrypted form, and staff accounts are protected by a password and sign out automatically. No system is completely secure, but we work to reduce the risk.
 
 ## Cookies
-We use one necessary cookie when you start a chat with the AI assistant, so that it can remember the conversation. Statistics cookies load only after you accept them.
+We use one necessary cookie when you start a chat with the AI assistant, so that it can remember the conversation, and one when you verify your email in the Service Centre. Statistics cookies load only after you accept them.
 
 ## Your choices
 You can ask us to show, correct or delete your information, or withdraw your consent. Write to [${s.email}](mailto:${s.email}). If you are not satisfied with our answer, please see [Grievance Redressal](/grievance-redressal).
@@ -145,7 +153,7 @@ Information provided by the GRINVEST AI Assistant is for general educational and
 AI answers can be wrong or incomplete. NAVs and returns come from the data sources shown on our fund pages. Please check important facts with the fund house, the insurer or our team.
 
 ## Your conversation
-- Messages are sent securely from our server to our AI provider, Anthropic, to create a reply. The provider may keep them for a limited time, currently up to 30 days, for safety and legal reasons.
+- Messages are sent securely from our server to our AI provider, Groq, to create a reply. The provider may keep them for a limited time, currently up to 30 days, for safety and legal reasons.
 - This website deletes the conversation about 24 hours after your last message.
 - We do not use your enquiry or chat to train AI models.
 - If you ask to be contacted, the assistant sends us your name, mobile number, optional email and a short summary, only after you agree.

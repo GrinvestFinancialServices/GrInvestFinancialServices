@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, BadgeCheck, CalendarDays, Layers, MapPin, ShieldCheck, Star, Users, UsersRound } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, BriefcaseBusiness, Calculator, CalendarDays, Layers, MapPin, ShieldCheck, UsersRound } from "lucide-react";
 import { Counter } from "./Motion";
 import Pic, { Lines } from "./Pic";
 import Waves from "./Waves";
@@ -17,12 +17,24 @@ const rise = (i) => ({ initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y:
 const bars = [[334, 135], [365, 122], [397, 99], [429, 95], [461, 63]];
 
 const statsFor = (s, t) => [
-  { icon: UsersRound, big: <Counter to={s.clients} suffix="+" />, small: t.clients, lead: true },
-  { icon: Star, big: <Counter to={s.experience} suffix="+" />, small: t.years },
-  { icon: Layers, big: <Counter to={20} />, small: t.calcs },
-  { icon: Users, big: t.a, small: t.aText, words: true },
+  { icon: UsersRound, big: <Counter to={s.clients} suffix="+" />, small: t.clients },
+  { icon: BriefcaseBusiness, big: <><Counter to={s.experience} suffix="+" /> {t.unit}</>, small: t.field },
+  { icon: Award, big: t.amfi, small: t.amfiText, note: s.arn, words: true, lead: true },
+  { icon: Calculator, big: <Counter to={t.count} />, small: t.calcs },
+  { icon: Layers, big: t.a, small: t.aText, words: true },
   { icon: ShieldCheck, big: t.b, small: t.bText, words: true },
 ];
+
+/** The AMFI registration, at the top right of the picture. */
+function Credential({ c }) {
+  return (
+    <motion.p initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 1 }}
+      className="absolute top-3 right-3 z-10 flex items-center gap-2 rounded-xl border border-gold-2/70 bg-linear-to-r from-navy to-navy-2 py-1.5 pr-3 pl-2 text-white shadow-lift sm:top-[8%] sm:right-[5%] sm:gap-3 sm:rounded-2xl sm:py-2.5 sm:pr-5 sm:pl-3">
+      <Award className="size-6 shrink-0 text-[#f0b844] sm:size-9" strokeWidth={1.7} />
+      <span className="leading-tight"><b className="block text-[0.8rem] font-extrabold text-sand sm:text-[1.08rem]">{c.badge}</b><span className="block text-[0.7rem] font-semibold sm:text-[0.92rem]">{c.badgeText}</span></span>
+    </motion.p>
+  );
+}
 
 function Scene({ c }) {
   const site = useSite();
@@ -68,34 +80,36 @@ function Scene({ c }) {
       </svg>
 
       <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, ease, delay: 0.8 }}
-        className="absolute top-[67%] left-[49.5%] flex max-sm:hidden h-[27%] w-[41.5%] flex-col justify-center rounded-[1.1rem] bg-linear-to-r from-[#f7e3bd]/95 to-[#fffaf0]/95 pl-[11.5%] shadow-lift">
+        className="absolute bottom-[5%] left-[49.5%] flex max-sm:hidden w-[45.5%] flex-col justify-center rounded-[1.1rem] bg-linear-to-r from-[#f7e3bd]/95 to-[#fffaf0]/95 py-3 pl-[11.5%] shadow-lift">
         <p className="flex items-center gap-1.5 font-serif text-[1.03rem] leading-tight font-extrabold whitespace-nowrap text-navy sm:text-[1.5rem] sm:tracking-[-0.02em]">
           {c.name} <BadgeCheck className="size-4 fill-gold text-white sm:size-6" />
         </p>
-        <p className="text-[0.81rem] font-medium text-navy sm:text-[1.1rem]">{c.role}</p>
-        <p className="mt-1 mr-[8%] flex items-center gap-1.5 border-t border-gold/25 pt-1 text-[0.73rem] font-semibold whitespace-nowrap text-navy sm:mt-1.5 sm:gap-2 sm:pt-1.5 sm:text-[0.89rem]">
+        <p className="mt-0.5 text-[1.05rem] leading-snug font-bold text-navy">{c.post}</p>
+        <p className="pr-3 text-[0.9rem] leading-snug font-medium text-navy">{c.role} – <span className="inline-block">{c.firm}</span></p>
+        {site.location && <p className="mt-1 mr-[8%] flex items-center gap-1.5 border-t border-gold/25 pt-1 text-[0.73rem] font-semibold whitespace-nowrap text-navy sm:mt-1.5 sm:gap-2 sm:pt-1.5 sm:text-[0.89rem]">
           <MapPin className="size-3.5 text-gold sm:size-4" /> {site.location}
-        </p>
+        </p>}
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: 0.3 }}
         className="absolute inset-0 overflow-hidden">
-        <Pic src={c.person} alt={`${c.name}, ${c.role} at GRINVEST`} width={1086} height={1448} preload
-          sizes="(min-width:1280px) 24vw, 55vw" className="absolute top-[0.8%] left-[14.5%] h-auto w-[43.5%] max-w-none" />
+        <Pic src={c.portrait} alt={`${c.name}, ${c.post} of ${c.firm}`} width={901} height={1310} quality={90} preload
+          sizes="(min-width:1280px) 24vw, 55vw" className="absolute top-[1.5%] left-[17%] h-auto w-[41.5%] max-w-none" />
       </motion.div>
     </div>
   );
 }
 
-/** Phones: the name at the bottom left, so the assistant button does not cover it. */
+/** Phones: the name in a card below the photo, so it does not cover the person. */
 function NameTag({ c }) {
   const site = useSite();
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.8 }}
-      className="absolute bottom-3 left-4 z-10 max-w-[calc(100%-7rem)] rounded-2xl bg-linear-to-r from-[#fffaf0]/95 to-[#f7e3bd]/95 px-3.5 py-2 text-navy shadow-lift sm:hidden">
-      <p className="flex items-center gap-1.5 font-serif text-[1.05rem] leading-tight font-extrabold">{c.name} <BadgeCheck className="size-4 shrink-0 fill-gold text-white" /></p>
-      <p className="mt-0.5 text-[0.78rem] leading-tight font-semibold">{c.role}</p>
-      <p className="mt-0.5 flex items-center gap-1 text-[0.74rem] leading-tight font-semibold"><MapPin className="size-3 shrink-0 text-gold" /> {site.location}</p>
+      className="relative z-10 mx-4 -mt-4 rounded-2xl border border-white bg-linear-to-r from-[#fffaf0] to-[#f7e3bd] py-3 pr-[4.75rem] pl-4 text-navy shadow-lift sm:hidden">
+      <p className="flex items-center gap-1.5 font-serif text-[1.3rem] leading-tight font-extrabold">{c.name} <BadgeCheck className="size-5 shrink-0 fill-gold text-white" /></p>
+      <p className="mt-1 text-[0.95rem] leading-tight font-bold">{c.post}</p>
+      <p className="mt-1 text-[0.8rem] leading-tight font-semibold">{c.role} – <span className="inline-block">{c.firm}</span></p>
+      {site.location && <p className="mt-1 flex items-center gap-1 text-[0.8rem] leading-tight font-semibold"><MapPin className="size-3.5 shrink-0 text-gold" /> {site.location}</p>}
     </motion.div>
   );
 }
@@ -121,17 +135,19 @@ export default function Hero({ c, stats: words }) {
             <Link href={bookHref} className="btn btn-line"><CalendarDays className="size-4 text-gold" /> {c.consult}</Link>
           </motion.div>
         </div>
-        <div className="hero-photo relative overflow-hidden xl:absolute xl:top-0 xl:right-0 xl:w-[58%]"><Scene c={c} /><NameTag c={c} /></div>
+        <div className="hero-photo relative overflow-hidden xl:absolute xl:top-0 xl:right-0 xl:w-[58%]"><Scene c={c} /><Credential c={c} /></div>
+        <NameTag c={c} />
       </div>
 
       <div className="mx-auto max-w-[90rem] px-4 sm:px-8 xl:px-[5rem]">
-        <motion.ul {...rise(5)} className="panel relative z-10 mt-4 grid sm:-mt-2 grid-cols-2 gap-y-5 px-3 py-5 sm:grid-cols-3 xl:mt-6 xl:h-[7rem] xl:grid-cols-[1.15fr_1fr_1.1fr_1.05fr_.85fr] xl:items-center xl:px-8 xl:py-0">
-          {stats.map(({ icon: Icon, big, small, lead, words }, i) => (
-            <li key={small} className={`flex items-center gap-3 px-2 xl:justify-center ${i ? "xl:border-l xl:border-navy/40" : ""} ${i === 4 ? "max-sm:col-span-2" : ""}`}>
-              <Icon className="size-9 shrink-0 text-gold xl:size-[2.6rem]" strokeWidth={1.6} />
+        <motion.ul {...rise(5)} className="panel relative z-10 mt-4 grid grid-cols-2 gap-2 p-2.5 sm:-mt-2 sm:grid-cols-3 sm:p-4 xl:mt-6 xl:grid-cols-[.9fr_1.25fr_1.2fr_1fr_1.05fr_1fr] xl:gap-1.5 xl:p-3">
+          {stats.map(({ icon: Icon, big, small, note, lead, words }) => (
+            <li key={small} className={`flex items-center gap-3 rounded-[1.1rem] px-3 py-4 max-sm:flex-col max-sm:gap-2 max-sm:text-center xl:px-3 ${lead ? "bg-linear-to-br from-navy to-navy-2 shadow-lift" : ""}`}>
+              <span className={`grid size-12 shrink-0 place-items-center rounded-2xl border ${lead ? "border-gold-2/60 bg-white/10 text-[#f0b844]" : "border-gold/20 bg-linear-to-br from-[#fffaf0] to-[#f7e3bd] text-gold"}`}><Icon className="size-6.5" strokeWidth={1.8} /></span>
               <span className="leading-tight">
-                <span className={`block font-extrabold text-navy ${lead ? "text-[1.65rem] leading-none" : words ? "text-[1.08rem]" : "text-[1.25rem] leading-none"}`}>{big}</span>
-                <span className={`font-semibold text-ink ${lead ? "text-[1.08rem]" : "text-[0.91rem]"}`}>{small}</span>
+                <span className={`block font-extrabold ${lead ? "text-sand" : "text-navy"} ${words ? "text-[1.08rem]" : "text-[1.45rem] leading-none"}`}>{big}</span>
+                <span className={`mt-0.5 block text-[0.88rem] leading-snug font-semibold ${lead ? "text-white" : "text-ink"}`}>{small}</span>
+                {note && <span className="block text-[0.8rem] font-semibold text-white/85">{note}</span>}
               </span>
             </li>
           ))}

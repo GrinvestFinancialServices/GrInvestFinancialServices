@@ -6,7 +6,7 @@ const run = (slug, v) => { const r = calculate(findCalculator(slug), v); assert.
 const near = (a, b, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${a} is not close to ${b}`);
 const row = (r, label) => r.rows.find((x) => x[0].startsWith(label))[1];
 
-test("there are 20 calculators with unique links", () => { assert.equal(calculators.length, 20); assert.equal(new Set(calculators.map((c) => c.slug)).size, 20); });
+test("there are 58 calculators with unique links", () => { assert.equal(calculators.length, 58); assert.equal(new Set(calculators.map((c) => c.slug)).size, 58); assert.equal(new Set(calculators.map((c) => c.name)).size, 58); });
 
 test("every default, minimum and maximum gives finite numbers and matching chart lengths", () => {
   for (const c of calculators) for (const pick of ["def", "min", "max"]) {

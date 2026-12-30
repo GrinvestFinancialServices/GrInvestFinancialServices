@@ -8,6 +8,7 @@ import EnquiryForm from "./ContactForm";
 import { Reveal } from "./Motion";
 import { getContent, getSite } from "@/lib/server/settings";
 import { bookHref, site as brand } from "@/lib/site";
+import { waFor, waLink } from "@/lib/whatsapp";
 
 // Building blocks for the inner pages.
 export const wrap = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 xl:px-[5rem]";
@@ -85,12 +86,13 @@ export function Faqs({ items, schema }) {
   );
 }
 
-export async function ContactButtons({ book = true, light }) {
+/** `about` is the address of a service: the WhatsApp message then names it. */
+export async function ContactButtons({ book = true, light, join, about }) {
   const site = await getSite();
   const line = light ? "btn !border !border-white/40 !bg-white/10 !text-white hover:!bg-white/20" : "btn btn-line";
   return (<>
     {book && <Link href={bookHref} className="btn btn-gold"><CalendarDays className="size-4" /> {site.labels.book}</Link>}
-    <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer" className={line}><BrandIcon name="whatsapp" className={`size-[1.1rem] ${light ? "" : "text-[#168a3a]"}`} /> {site.labels.whatsapp}</a>
+    <a href={join ? site.joinHref : waFor[about] ? waLink(site, waFor[about]) : site.whatsappHref} target="_blank" rel="noopener noreferrer" className={line}><BrandIcon name="whatsapp" className={`size-[1.1rem] ${light ? "" : "text-[#168a3a]"}`} /> {site.labels.whatsapp}</a>
     <a href={site.callHref} className={line}><Phone className="size-4" /> {site.labels.call}</a>
   </>);
 }
@@ -107,7 +109,7 @@ export function FaqSection({ items, title = "Questions people", accent = "often 
 }
 
 /** Enquiry form (`on` can hide it) with call and WhatsApp buttons, used on every service page. */
-export async function EnquirySection({ on = true, service, corporate, title = "Talk to", accent = "our team", text = "Share a few details, and the GRINVEST team will contact you." }) {
+export async function EnquirySection({ on = true, service, kind, about, title = "Talk to", accent = "our team", text = "Share a few details, and the GRINVEST team will contact you." }) {
   const { enquiry } = await getContent("shared");
   if (!on) return null;
   return (
@@ -117,11 +119,11 @@ export async function EnquirySection({ on = true, service, corporate, title = "T
           <span aria-hidden="true" className="absolute -right-16 -bottom-16 -z-10 size-64 rounded-full border-[2.2rem] border-gold-2/15" />
           <h2 className="h2 !text-white"><Lines>{title}</Lines> {accent && <em className="text-gold-2">{accent}</em>}</h2>
           <p className="mt-4 text-[1.05rem] leading-relaxed font-medium text-white/90">{text}</p>
-          <div className="mt-7 flex flex-wrap gap-3"><ContactButtons book={false} light /></div>
+          <div className="mt-7 flex flex-wrap gap-3"><ContactButtons book={false} light join={kind === "career"} about={about} /></div>
           <Art name={enquiry.picture} float={false} sizes="20rem" className="mt-8 ml-auto w-[13rem] max-lg:hidden xl:-mr-4 xl:w-[17rem]" />
           <p className="mt-8 text-[0.95rem] leading-relaxed font-medium text-white/85 lg:mt-auto lg:pt-6">{enquiry.note}</p>
         </div>
-        <div className="p-5 md:p-8 xl:p-[2.8rem]"><EnquiryForm service={service} corporate={corporate} /></div>
+        <div className="p-5 md:p-8 xl:p-[2.8rem]"><EnquiryForm key={service} service={service} kind={kind} /></div>
       </div>
     </section>
   );

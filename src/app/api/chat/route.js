@@ -1,12 +1,11 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { cookies } from "next/headers";
 import { chatLanguage, chatReplies } from "@/lib/chat-text";
 import { hasPrivateNumber, manyLines } from "@/lib/enquiry";
-import { aiReady, client, common, countMessage, recordUsage, runTool, simpleAnswer, spentToday, systemPrompt, toolsFor } from "@/lib/server/ai";
+import { replyLanguage, aiReady, countMessage, runTool, simpleAnswer, spentToday, systemPrompt, think, toolsFor } from "@/lib/server/ai";
 import { configured, open, seal, sha, token } from "@/lib/server/crypto";
 import { cleanUp, first, query, tooMany } from "@/lib/server/db";
 import { jsonRequest, reply, visitor } from "@/lib/server/request";
-import { getOffer, getSettings } from "@/lib/server/settings";
+import { getOffer, getSettings, getSite } from "@/lib/server/settings";
 
 export const maxDuration = 90;
 const DAY = 86_400;
@@ -23,29 +22,18 @@ const saveChat = (id, c) => query(
 
 /** Asks the model, runs the tools it needs, and sends the text to the visitor as it arrives. */
 async function answer({ chat, system, tools, send, signal, say }) {
-  const messages = chat.messages.slice(-24).map((m) => ({ role: m.role, content: m.text }));
+  // Groq counts every token of the minute, also the reserved ones, so it gets a shorter history and shorter answers.
+  const messages = chat.messages.slice(-7).map((m, i, all) => ({ role: m.role, content: i < all.length - 1 ? m.text.slice(0, 700) : m.text }));
   while (messages[0].role !== "user") messages.shift();
   let said = "";
   for (let round = 0; round < 6; round++) {
-    const stream = client().beta.messages.stream({
-      ...common, max_tokens: 6000, output_config: { effort: "low" }, tools, messages,
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-    }, { signal });
-    stream.on("text", (t) => { said += t; send({ text: t }); });
-    const m = await stream.finalMessage();
-    await recordUsage("assistant", m.usage);
-    if (m.stop_reason === "refusal") { const t = `${said ? "\n\n" : ""}${say.refused}`; send({ text: t }); return said + t; }
-    if (m.stop_reason !== "tool_use") { if (m.stop_reason === "max_tokens") send({ text: " …" }); return said; }
+    const r = await think({ kind: "assistant", max: 1200, system, messages, tools, signal, onText: (t) => { said += t; send({ text: t }); } });
+    if (r.stop === "refusal") { const t = `${said ? "\n\n" : ""}${say.refused}`; send({ text: t }); return said + t; }
+    if (r.stop !== "tools") { if (r.stop === "max_tokens") send({ text: " …" }); return said; }
     send({ status: "working" });
-    const calls = m.content.filter((b) => b.type === "tool_use");
-    messages.push({ role: "assistant", content: m.content });
-    messages.push({
-      role: "user",
-      content: await Promise.all(calls.map(async (c) => {
-        const out = await runTool(c.name, c.input, chat).catch((e) => { console.error(`Chat tool ${c.name} failed.`, e.message); return { error: "This data is not available right now." }; });
-        return { type: "tool_result", tool_use_id: c.id, content: JSON.stringify(out), ...(out.error && { is_error: true }) };
-      })),
-    });
+    messages.push(...r.after(await Promise.all(r.calls.map(async (c) => ({
+      id: c.id, out: await runTool(c.name, c.input, chat).catch((e) => { console.error(`Chat tool ${c.name} failed.`, e.message); return { error: "This data is not available right now." }; }),
+    })))));
     if (said && !said.endsWith("\n")) { said += "\n\n"; send({ text: "\n\n" }); }
   }
   return said;
@@ -79,26 +67,32 @@ export async function POST(request) {
     jar.set("chat", id, cookie);
 
     const page = /^\/[a-z0-9/-]{0,80}$/.test(body.page) ? body.page : "/";
-    chat.messages.push({ role: "user", text: `${text}\n\n(Open page: ${page}. Chat language: ${lang === "hi" ? "Hindi" : "English"})` });
+    chat.messages.push({ role: "user", text: `${text}\n\n(Open page: ${page}. Chat language: ${lang === "hi" ? "Hindi" : "English"}. Write the reply in ${replyLanguage(text, lang)}.)` });
     chat.turns += 1;
     chat.said = chat.messages.filter((m) => m.role === "user").map((m) => m.text).join("\n");
-    const [system, tools] = [await systemPrompt(settings), toolsFor(await getOffer())];
+    const [prompt, tools] = [await systemPrompt(await getSite(), chat.messages.filter((m) => m.role === "user").slice(-2).map((m) => m.text.split("\n\n(Open page:")[0]).join(" ")), toolsFor(await getOffer())];
+
+    const system = `${prompt}\n\n# This reply\nWrite the whole reply in ${replyLanguage(text, lang)}, also after a tool result.`;
 
     const enc = new TextEncoder();
     const out = new ReadableStream({
       async start(ctrl) {
-        const send = (o) => { try { ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the visitor closed the page */ } };
+        let sent = false;
+        const send = (o) => { sent ||= Boolean(o.text); try { ctrl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the visitor closed the page */ } };
         try {
           const said = await answer({ chat, system, tools, send, say, signal: AbortSignal.any([request.signal, AbortSignal.timeout(85_000)]) });
           chat.messages.push({ role: "assistant", text: said || "…" });
           await saveChat(id, chat);
           if (!said) send({ error: say.unfinished });
         } catch (e) {
-          if (e instanceof Anthropic.RateLimitError) console.error("Chat: rate limit of the AI provider reached.");
-          else if (e instanceof Anthropic.AuthenticationError) console.error("Chat: the AI key was refused.");
-          else if (!request.signal.aborted) console.error("Chat: answer failed.", e instanceof Anthropic.APIError ? e.status : e.name);
-          if (chat.enquired) await saveChat(id, { ...chat, messages: chat.messages.slice(0, -1) }).catch(() => {});
-          send({ error: say.failed });
+          if (e.status === 429) console.error("Chat: rate limit of the AI provider reached.");
+          else if (e.status === 401) console.error("Chat: the AI key was refused.");
+          else if (!request.signal.aborted) console.error("Chat: answer failed.", e.status || e.name);
+          // At the limit of the AI plan the visitor still gets the simple answer from the FAQs.
+          const simple = sent || chat.enquired || request.signal.aborted ? "" : await simpleAnswer(text, lang).catch(() => "");
+          if (simple) chat.messages.push({ role: "assistant", text: simple });
+          if (simple || chat.enquired) await saveChat(id, simple ? chat : { ...chat, messages: chat.messages.slice(0, -1) }).catch(() => {});
+          send(simple ? { text: simple } : { error: say.failed });
         }
         try { ctrl.close(); } catch { /* already closed */ }
       },

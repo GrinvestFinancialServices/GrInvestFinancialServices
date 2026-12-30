@@ -13,7 +13,7 @@ const label = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", 
 export default async function Dashboard() {
   const user = await requireUser(), owner = user.role === "owner", now = Date.now(), day = 86_400_000, since = new Date(now - 15 * day).toISOString();
   const [c, ai, log, s, latest, times] = await Promise.all([
-    first("SELECT (SELECT COUNT(*) FROM enquiries) enquiries, (SELECT COUNT(*) FROM enquiries WHERE at > ?) recent, (SELECT COUNT(*) FROM enquiries WHERE status='new') fresh, (SELECT COUNT(*) FROM reviews WHERE status='pending') pending, (SELECT COUNT(*) FROM reviews WHERE status='approved') approved, (SELECT COUNT(*) FROM posts WHERE status='published') posts, (SELECT COUNT(*) FROM posts WHERE status='draft') drafts, (SELECT COUNT(*) FROM posts WHERE status='published' AND reviewed_by='') unread", [new Date(now - 7 * day).toISOString()]),
+    first("SELECT (SELECT COUNT(*) FROM enquiries) enquiries, (SELECT COUNT(*) FROM enquiries WHERE at > ?) recent, (SELECT COUNT(*) FROM enquiries WHERE status='new') fresh, (SELECT COUNT(*) FROM service_requests WHERE status='new') requests, (SELECT COUNT(*) FROM reviews WHERE status='pending') pending, (SELECT COUNT(*) FROM reviews WHERE status='approved') approved, (SELECT COUNT(*) FROM posts WHERE status='published') posts, (SELECT COUNT(*) FROM posts WHERE status='draft') drafts, (SELECT COUNT(*) FROM posts WHERE status='published' AND reviewed_by='') unread", [new Date(now - 7 * day).toISOString()]),
     first("SELECT COALESCE(SUM(CASE WHEN kind='messages' THEN requests ELSE 0 END),0) messages, COALESCE(SUM(cost),0) spent FROM ai_usage WHERE day > ?", [india(now - 30 * day)]),
     owner ? query("SELECT * FROM audit ORDER BY id DESC LIMIT 5") : [], getSettings(), owner ? listEnquiries({ size: 4 }) : null, owner ? query("SELECT at FROM enquiries WHERE at > ?", [since]) : [],
   ]);
@@ -24,8 +24,9 @@ export default async function Dashboard() {
   ].filter(Boolean);
   const todo = [
     owner && c.fresh > 0 && [`${c.fresh} new ${c.fresh === 1 ? "enquiry is" : "enquiries are"} waiting for your call.`, "/admin/enquiries?status=new"],
+    owner && c.requests > 0 && [`${c.requests} new service ${c.requests === 1 ? "request is" : "requests are"} waiting.`, "/admin/service-requests"],
     c.pending > 0 && [`${c.pending} ${c.pending === 1 ? "review is" : "reviews are"} waiting for your decision.`, "/admin/reviews"],
-    c.unread > 0 && [`${c.unread} published ${c.unread === 1 ? "article has" : "articles have"} not been reviewed by a person yet.`, "/admin/posts"], owner && s.samples && ["Sample testimonials are on the website. Turn them off before launch.", "/admin/settings"],
+    c.unread > 0 && [`${c.unread} published ${c.unread === 1 ? "article has" : "articles have"} not been reviewed by a person yet.`, "/admin/posts"],
     owner && !s.phone && ["No phone number is set. The Call buttons open an email.", "/admin/settings"], owner && !s.whatsapp && ["No WhatsApp number is set. The WhatsApp buttons open an email.", "/admin/settings"],
     owner && !s.arn && ["The ARN number is not filled in.", "/admin/settings"], owner && s.aiOn && !aiReady() && ["The AI key is not set on the server. The assistant gives simple answers only.", "/admin/ai"],
   ].filter(Boolean);

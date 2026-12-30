@@ -1,22 +1,9 @@
-// All 20 calculators. The pages, the AI assistant and the tests share this file.
-// Rates are yearly percentages. Every result is an estimate, never a promise.
+// All calculators. The pages, the AI assistant and the tests share this list. The first 20 are here and also on the home page,
+// the others are in calculators-more.js. Rates are yearly percentages. Every result is an estimate, never a promise.
+import { COSTS, MARKET, corpusFor, grow, line, mo, monthly, pc, range, rs, sipFor, sipValue, yearly, years, yr } from "./calculator-parts.js";
+import { moreCalculators } from "./calculators-more.js";
 
-const rs = (key, label, def, min, max, step = 500) => ({ key, label, def, min, max, step, unit: "₹" });
-const pc = (key, label, def, min = 0, max = 30, step = 0.1) => ({ key, label, def, min, max, step, unit: "%" });
-const yr = (key, label, def, min = 1, max = 40) => ({ key, label, def, min, max, step: 1, unit: "years" });
-const mo = (key, label, def, min = 1, max = 120) => ({ key, label, def, min, max, step: 1, unit: "months" });
-
-const monthly = (r) => r / 1200;
-const range = (n) => Array.from({ length: n + 1 }, (_, i) => i);
-
-/** Value of a monthly investment made at the start of each month. */
-export const sipValue = (p, r, months) => {
-  const i = monthly(r);
-  return i ? p * (((1 + i) ** months - 1) / i) * (1 + i) : p * months;
-};
-/** Monthly investment needed to reach a target. */
-export const sipFor = (target, r, months) => (target <= 0 ? 0 : target / sipValue(1, r, months));
-const grow = (p, r, years) => p * (1 + r / 100) ** years;
+export { sipFor, sipValue };
 
 export const emi = (p, r, months) => {
   const i = monthly(r);
@@ -27,12 +14,6 @@ const owed = (p, r, months, k) => {
   return Math.max(0, i ? p * (1 + i) ** k - emi(p, r, months) * (((1 + i) ** k - 1) / i) : p - (p / months) * k);
 };
 
-const yearly = (years, fn) => range(years).map(fn);
-const line = (name, data) => ({ name, data });
-const years = (n) => ({ xLabel: "Year", x: range(n) });
-
-const MARKET = "The return you enter stays the same every year. Real market returns go up and down and are not guaranteed.";
-const COSTS = "Taxes, exit loads and fund expenses are not included.";
 const LOAN = ["Interest is charged monthly on the reducing balance, and the rate stays the same for the full tenure.", "Processing fees, insurance and taxes are not included. Your lender’s figures are final."];
 
 function loan({ amount, rate, years: y }) {
@@ -67,7 +48,7 @@ const loanCalc = (slug, name, blurb, amount, rate, y, maxY, about) => ({
 
 export const calculators = [
   {
-    slug: "sip", name: "SIP", group: "Investment", blurb: "See how a monthly investment may grow over time.",
+    slug: "sip", name: "SIP", group: "SIP", blurb: "See how a monthly investment may grow over time.",
     about: "A Systematic Investment Plan (SIP) puts a fixed amount into a mutual fund every month. This calculator estimates its value when the amount, the period and the return stay constant.",
     fields: [rs("amount", "Monthly investment", 5000, 100, 1_000_000), pc("rate", "Expected yearly return", 12), yr("years", "Time period", 10)],
     assumptions: ["You invest at the start of every month and returns are added monthly.", MARKET, COSTS],
@@ -112,7 +93,7 @@ export const calculators = [
     },
   },
   {
-    slug: "swp", name: "SWP", group: "Investment", blurb: "Check how long your money may last with monthly withdrawals.",
+    slug: "swp", name: "SWP", group: "Income", blurb: "Check how long your money may last with monthly withdrawals.",
     about: "A Systematic Withdrawal Plan (SWP) pays you a fixed amount from your investment every month while the rest stays invested.",
     fields: [rs("amount", "Total investment", 5_000_000, 10_000, 500_000_000, 10_000), rs("withdraw", "Monthly withdrawal", 30_000, 500, 10_000_000), pc("rate", "Expected yearly return", 8), yr("years", "Time period", 20)],
     assumptions: ["Returns are added monthly, and you withdraw at the end of each month.", "Falling markets early in the plan can use up the money much faster than shown.", MARKET, COSTS],
@@ -134,7 +115,7 @@ export const calculators = [
     },
   },
   {
-    slug: "investment-delay", name: "Investment Delay", group: "Investment", blurb: "See what waiting to start a SIP could cost you.",
+    slug: "investment-delay", name: "SIP Delay Cost", group: "SIP", blurb: "See what waiting to start a SIP could cost you.",
     about: "Starting later leaves fewer months for your money to compound. This calculator compares starting a SIP today with starting it after a delay, both ending on the same date.",
     fields: [rs("amount", "Monthly investment", 10_000, 100, 1_000_000), pc("rate", "Expected yearly return", 12), yr("years", "Time until your goal", 20, 2), yr("delay", "Delay before starting", 3, 1, 39)],
     check: (v) => v.delay >= v.years && "The delay must be shorter than the time until your goal.",
@@ -155,8 +136,7 @@ export const calculators = [
     assumptions: ["Expenses rise every month with inflation, before and after retirement, and are withdrawn at the start of the month.", "The corpus is used up by the age you plan until. Pension and other income are not counted.", MARKET, "Taxes are not included."],
     run({ age, retireAge, lifeAge, expenses, inflation, before, after, saved }) {
       const y = retireAge - age, m = (lifeAge - retireAge) * 12, first = grow(expenses, inflation, y);
-      const q = (1 + inflation / 100) ** (1 / 12) / (1 + monthly(after));
-      const corpus = Math.abs(q - 1) < 1e-9 ? first * m : (first * (1 - q ** m)) / (1 - q);
+      const corpus = corpusFor(first, inflation, after, m);
       const have = grow(saved, before, y), gap = Math.max(0, corpus - have), sip = sipFor(gap, before, y * 12);
       return {
         main: ["Estimated corpus needed", corpus], rows: [["Monthly expenses at retirement", first], ["Your savings may grow to", have], ["Remaining amount to build", gap], ["Monthly investment needed", sip]],
@@ -179,9 +159,9 @@ export const calculators = [
       };
     },
   },
-  { slug: "education-cost", name: "Education Cost", group: "Planning", blurb: "Plan for the future cost of your child’s education.", about: "Education costs usually rise faster than general prices. This calculator estimates the future cost of a course and the monthly investment that could pay for it.", fields: goalFields("Cost of the course today", 1_500_000, 12, 9), assumptions: goalNotes, run: goal },
-  { slug: "marriage-expense", name: "Marriage Expense", group: "Planning", blurb: "Estimate wedding costs and start saving early.", about: "Enter what the wedding would cost today. The calculator estimates the cost on the future date and the monthly investment that could pay for it.", fields: goalFields("Cost of the wedding today", 2_000_000, 15, 7), assumptions: goalNotes, run: goal },
-  { slug: "goal-planning", name: "Goal Planning", group: "Planning", blurb: "Turn any goal into a monthly investment.", about: "Use this for a home down payment, a car, a holiday or an emergency fund. Enter today’s cost and the calculator does the rest.", fields: goalFields("Cost of the goal today", 1_000_000, 7, 6), assumptions: goalNotes, run: goal },
+  { slug: "education-cost", name: "Child Education", group: "Planning", blurb: "Plan for the future cost of your child’s education.", about: "Education costs usually rise faster than general prices. This calculator estimates the future cost of a course and the monthly investment that could pay for it.", fields: goalFields("Cost of the course today", 1_500_000, 12, 9), assumptions: goalNotes, run: goal },
+  { slug: "marriage-expense", name: "Child Marriage Planning", group: "Planning", blurb: "Estimate wedding costs and start saving early.", about: "Enter what the wedding would cost today. The calculator estimates the cost on the future date and the monthly investment that could pay for it.", fields: goalFields("Cost of the wedding today", 2_000_000, 15, 7), assumptions: goalNotes, run: goal },
+  { slug: "goal-planning", name: "Goal-Based SIP", group: "Planning", blurb: "Turn any goal into a monthly investment.", about: "Use this for a home down payment, a car, a holiday or an emergency fund. Enter today’s cost and the calculator does the rest.", fields: goalFields("Cost of the goal today", 1_000_000, 7, 6), assumptions: goalNotes, run: goal },
   {
     slug: "inflation", name: "Inflation", group: "Planning", blurb: "See how rising prices change the value of money.",
     about: "Inflation means the same things cost more every year. This calculator shows the future cost of today’s expenses and what today’s money will be worth.",
@@ -195,7 +175,7 @@ export const calculators = [
     },
   },
   {
-    slug: "cagr", name: "CAGR", group: "Planning", blurb: "Find the yearly growth rate of an investment.",
+    slug: "cagr", name: "CAGR", group: "Investment", blurb: "Find the yearly growth rate of an investment.",
     about: "Compound Annual Growth Rate (CAGR) is the steady yearly rate that would take an investment from its starting value to its final value.",
     fields: [rs("start", "Starting value", 100_000, 1, 1_000_000_000, 1000), rs("end", "Final value", 200_000, 1, 1_000_000_000, 1000), yr("years", "Time period", 6, 1, 50)],
     assumptions: ["No money was added or withdrawn in between. For a SIP, use XIRR instead of CAGR.", "Past growth does not predict future growth."],
@@ -208,7 +188,7 @@ export const calculators = [
     },
   },
   {
-    slug: "step-up-sip", name: "Step-up SIP", group: "Planning", blurb: "Raise your SIP every year as your income grows.",
+    slug: "step-up-sip", name: "Step-up SIP", group: "SIP", blurb: "Raise your SIP every year as your income grows.",
     about: "A step-up SIP raises your monthly investment by a fixed percentage every year. Even a small yearly increase can make a large difference over a long period.",
     fields: [rs("amount", "Starting monthly investment", 5000, 100, 1_000_000), pc("step", "Increase every year", 10, 0, 50, 1), pc("rate", "Expected yearly return", 12), yr("years", "Time period", 15)],
     assumptions: ["You invest at the start of every month and raise the amount once every 12 months.", MARKET, COSTS],
@@ -277,17 +257,40 @@ export const calculators = [
       };
     },
   },
+  ...moreCalculators,
 ];
+/** The ones on the home page. */
+export const mainCalculators = calculators.slice(0, 20);
 
 export const findCalculator = (slug) => calculators.find((c) => c.slug === slug);
+
+const isDate = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && v >= "1990-01-01" && v < "2100-01-01" && new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v;
+/** Checks the lines of a table field: dates and amounts from 0 to 100 crore. Returns { rows } or { error }. */
+function checkTable(f, raw) {
+  if (!Array.isArray(raw) || !raw.length || raw.length > f.most) return { error: `${f.label}: enter 1 to ${f.most} lines.` };
+  const rows = raw.map((r) => f.cols.map(([, , type], i) => (type === "date" ? r?.[i] : r?.[i] === "" ? 0 : Number(r?.[i] ?? NaN))));
+  for (const [n, r] of rows.entries()) for (const [i, [, label, type]] of f.cols.entries())
+    if (type === "date" ? !isDate(r[i]) : !(r[i] >= 0 && r[i] <= 1_000_000_000)) return { error: `Line ${n + 1}, ${label}: ${type === "date" ? "choose a date" : "enter an amount from 0 to 1,00,00,00,000"}.` };
+  return { rows };
+}
 
 /** Checks the inputs and returns { values, result } or { error }. Missing inputs use the defaults. */
 export function calculate(calc, input = {}) {
   const values = {};
   for (const f of calc.fields) {
+    if (f.unit === "table") {
+      const { rows, error } = checkTable(f, input[f.key] ?? f.def);
+      if (error) return { field: f.key, error };
+      values[f.key] = rows; continue;
+    }
+    if (f.unit === "date") {
+      values[f.key] = input[f.key] ?? f.def;
+      if (!isDate(values[f.key])) return { field: f.key, error: `${f.label}: choose a date.` };
+      continue;
+    }
     const raw = input[f.key], v = raw === undefined ? f.def : raw === "" || raw === null ? NaN : Number(raw);
     if (!Number.isFinite(v) || v < f.min || v > f.max) return { field: f.key, error: `${f.label}: enter a number from ${f.min.toLocaleString("en-IN")} to ${f.max.toLocaleString("en-IN")}.` };
-    values[f.key] = f.unit === "years" || f.unit === "months" ? Math.round(v) : v;
+    values[f.key] = ["years", "months", "choice"].includes(f.unit) ? Math.round(v) : v;
   }
   const error = calc.check?.(values);
   return error ? { error } : { values, result: calc.run(values) };

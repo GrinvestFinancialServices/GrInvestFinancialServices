@@ -13,16 +13,23 @@ import Popup from "@/components/Popup";
 import ReviewForm from "@/components/ReviewForm";
 import ChatDemo from "@/components/ChatDemo";
 import SipButton from "@/components/SipButton";
+import VideoGallery from "@/components/VideoGallery";
+import Subscribe from "@/components/Subscribe";
 import { AskButton } from "@/components/ChatWidget";
 import Pic, { Lines } from "@/components/Pic";
 import { calculatorIcons, icons } from "@/components/icons";
+import { company, shareImage } from "@/lib/seo";
 import { Faqs, JsonLd } from "@/components/Page";
 import ContactForm from "@/components/ContactForm";
+import CareerButtons from "@/components/CareerButtons";
+import { waFor, waLink } from "@/lib/whatsapp";
 import BrandIcon from "@/components/BrandIcons";
 import { Item, Parallax, Reveal, ScrollBar, Stagger } from "@/components/Motion";
-import { calculators } from "@/lib/calculators";
+import { calculators, mainCalculators } from "@/lib/calculators";
 import { longDate, number, percent } from "@/lib/format";
-import { getFaqs, getPosts, getReviews, getSampleReviews } from "@/lib/server/content";
+import { getFaqs, getPosts, getReviews } from "@/lib/server/content";
+import { mailReady } from "@/lib/server/outbox";
+import { getLatest, getVideos } from "@/lib/server/videos";
 import { getHistory, getScheme } from "@/lib/server/funds";
 import { getContent, getServices, getSettings, getSite, metaFor } from "@/lib/server/settings";
 import { bookHref, riskLine, site as brand } from "@/lib/site";
@@ -48,15 +55,34 @@ const Icon = ({ name, ...rest }) => { const I = icons[name]; return <I {...rest}
 
 // Columns of the service cards on wide screens, by the number of services. More than 12 use six.
 const serviceGrid = { 1: "xl:grid-cols-4", 2: "xl:grid-cols-4", 3: "xl:grid-cols-4", 4: "xl:grid-cols-4", 5: "xl:grid-cols-5", 6: "xl:grid-cols-6", 7: "xl:grid-cols-7", 8: "xl:grid-cols-[1.25fr_1fr_1fr_1.05fr_1.05fr_1fr_1fr_1.1fr]", 9: "xl:grid-cols-5", 10: "xl:grid-cols-5" };
+// The WhatsApp messages behind the eight buttons of "What would you like to do?", in the same order.
+const startTopics = ["sip-investment", "retirement-planning", "child-future-planning", "mutual-funds-sip", "financial-planning", "health-insurance", "life-insurance", "corporate-solutions"];
 
 export default async function Home() {
-  const [settings, site, posts, faqs, genuine, c, services, { sip }] = await Promise.all([getSettings(), getSite(), getPosts(3), getFaqs(), getReviews(), getContent("home"), getServices(), getContent("shared")]);
+  const [settings, site, posts, faqs, genuine, c, services, { sip }, team, videos, latest] = await Promise.all([getSettings(), getSite(), getPosts(3), getFaqs(), getReviews(), getContent("home"), getServices(), getContent("shared"), getContent("join-our-team"), getVideos(), getLatest(3)]);
   const funds = await exampleFunds(settings.featured);
-  const samples = settings.samples ? await getSampleReviews() : [];
-  const reviews = [...genuine, ...samples.map((r) => ({ ...r, sample: true }))].map((r) => ({ ...r, key: r.id, img: r.photo && `/api/media/${r.photo}` }));
+  const chosen = genuine.filter((r) => r.featured === 1), starred = videos.filter((v) => v.featured === 1), clips = (starred.length ? starred : [...videos, ...latest]).slice(0, starred.length ? 6 : 3);
+  const reviews = (chosen.length ? chosen : genuine).map((r) => ({ ...r, key: r.id, img: r.photo && `/api/media/${r.photo}` }));
   const average = genuine.length >= 3 && genuine.reduce((n, r) => n + r.rating, 0) / genuine.length;
   // The sections of the page. Their order is set under Admin > Website Pages > Home.
   const parts = {
+    start: (
+      <section id="start" className={`${wrap} pt-14 md:pt-16 xl:pt-[5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
+        <Reveal className="panel grid gap-8 p-5 md:p-8 lg:grid-cols-[1.7fr_1fr] xl:gap-12 xl:p-10">
+          <div className="min-w-0">
+            <span className="pill">{c.start.pill}</span>
+            <h2 className="h2 mt-4"><Lines>{c.start.title}</Lines> {c.start.accent && <em className="text-gold">{c.start.accent}</em>}</h2>
+            <p className="mt-2 text-[1.05rem] leading-relaxed font-medium">{c.start.text}</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {c.start.items.map(({ icon, title: t }, i) => <li key={startTopics[i]}><a href={waLink(site, waFor[startTopics[i]])} target="_blank" rel="noopener noreferrer" className="card group flex min-h-16 items-center gap-3.5 px-4 py-3 font-bold text-navy transition hover:-translate-y-0.5 hover:shadow-lift"><span className="tile grid size-10 shrink-0 place-items-center rounded-xl"><Icon name={icon} className="size-5" strokeWidth={2} /></span><span className="flex-1 leading-snug">{t}</span><BrandIcon name="whatsapp" className="size-5 shrink-0 text-[#168a3a]" /></a></li>)}
+            </ul>
+          </div>
+          <ul className="grid content-center gap-3">
+            {[["heart", c.start.health, c.start.healthText, "/financial-health-check"], ["document", c.start.plan, c.start.planText, "/financial-plan"], ["calendar", c.start.book, c.start.bookText, bookHref]].map(([icon, t, d, href]) => <li key={href}><Link href={href} className="group flex items-center gap-4 rounded-2xl bg-linear-to-br from-navy to-navy-2 p-5 text-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 text-gold-2"><Icon name={icon} className="size-6" /></span><span className="flex-1"><b className="block text-[1.12rem]">{t}</b><span className="text-[0.95rem] font-medium text-white/85">{d}</span></span><ArrowRight className="size-5 shrink-0 text-gold-2 transition group-hover:translate-x-1" /></Link></li>)}
+          </ul>
+        </Reveal>
+      </section>
+    ),
     about: (
       <section id="about" className={`${wrap} relative isolate grid items-center gap-8 pt-16 md:pt-20 xl:grid-cols-[33.4rem_1fr] xl:gap-[3.1rem] xl:pt-[6rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
       <Waves id="w-about" flip className="-top-4 right-0 h-[16rem] w-[8rem] max-xl:hidden" />
@@ -211,7 +237,7 @@ export default async function Home() {
           <Pic src={c.calculators.picture} width={1459} height={984} sizes="16rem" className="a-float mx-auto h-auto w-[14.4rem] xl:w-[13rem] drop-shadow-[0_1rem_1rem_rgb(43_41_105/.25)]" />
           <div>
             <h2 className="flex items-center gap-2 font-serif font-extrabold text-navy italic">
-              <span className="bg-linear-to-b from-[#dda032] to-[#a96b08] bg-clip-text pr-1 text-[3.8rem] leading-[0.9] tracking-[-0.05em] text-transparent">20</span>
+              <span className="bg-linear-to-b from-[#dda032] to-[#a96b08] bg-clip-text pr-1 text-[3.8rem] leading-[0.9] tracking-[-0.05em] text-transparent">{calculators.length}</span>
               <span className="text-[1.42rem] leading-[1.08] tracking-[-0.03em]"><Lines>{c.calculators.title}</Lines></span>
             </h2>
             <p className="mt-2 max-w-[16rem] text-[0.99rem] leading-relaxed font-medium xl:ml-[2.3rem]">{c.calculators.text}</p>
@@ -219,7 +245,7 @@ export default async function Home() {
           </div>
         </Reveal>
         <Stagger gap={0.03} className="grid grid-cols-3 gap-2 rounded-[1.5rem] bg-white/70 sm:grid-cols-5 xl:grid-cols-10 xl:gap-x-[0.45rem] xl:gap-y-[0.9rem] xl:px-[0.8rem] xl:py-[1.5rem]">
-          {calculators.map(({ slug, name }) => { const I = calculatorIcons[slug]; return (
+          {mainCalculators.map(({ slug, name }) => { const I = calculatorIcons[slug]; return (
             <Item key={slug} className="max-sm:last:col-span-2">
               <Link href={`/calculators/${slug}`} className="card group flex h-full min-h-[4.6rem] flex-col items-center justify-center gap-2 rounded-xl px-0.5 text-center transition duration-300 hover:-translate-y-1 hover:border-gold-2 hover:shadow-lift xl:min-h-[7rem]">
                 <I className="size-6 text-gold transition group-hover:scale-125" strokeWidth={1.9} />
@@ -306,7 +332,7 @@ export default async function Home() {
       <section className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
       <div className="grid items-center gap-8 md:grid-cols-[17rem_1fr] xl:grid-cols-[19rem_1fr_31rem] xl:gap-[3rem]">
         <Reveal dir="left">
-          <div className="mx-auto max-w-[19rem] overflow-hidden rounded-[2rem] bg-linear-to-b from-[#fff3d8] to-[#f3c969] shadow-lift"><Pic src={c.guide.photo} alt={c.guide.accent} width={1086} height={1448} sizes="19rem" className="h-auto w-full" /></div>
+          <div className="mx-auto max-w-[19rem] overflow-hidden rounded-[2rem] bg-linear-to-b from-[#fff3d8] to-[#f3c969] shadow-lift"><Pic src={c.guide.photo} alt={c.guide.accent} width={901} height={1310} quality={90} sizes="19rem" className="h-auto w-full px-3 pt-6" /></div>
         </Reveal>
         <Reveal>
           <span className="pill">{c.guide.pill}</span>
@@ -329,6 +355,25 @@ export default async function Home() {
       </Reveal>
     </section>
     ),
+    careers: (
+      <section id="join-our-team" className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
+      <Reveal className="min-w-0">
+        <div className="relative isolate overflow-hidden rounded-[1.6rem] bg-linear-to-br from-navy to-navy-2 p-6 text-white shadow-lift md:p-10 xl:px-[4rem] xl:py-[3.6rem]">
+          <span aria-hidden="true" className="absolute -top-28 -right-24 -z-10 size-80 rounded-full border-[2.4rem] border-gold-2/10" />
+          <span aria-hidden="true" className="absolute -bottom-32 -left-20 -z-10 size-96 rounded-full bg-gold-2/15 blur-3xl" />
+          <span className="pill">{c.careers.pill}</span>
+          <div className="mt-5 grid items-end gap-4 lg:grid-cols-[1.35fr_1fr] xl:gap-14">
+            <h2 className="h2 !text-white xl:!text-[2.4rem]"><Lines>{c.careers.title}</Lines> {c.careers.accent && <em className="block text-gold-2">{c.careers.accent}</em>}</h2>
+            <p className="text-[1.05rem] leading-relaxed font-medium text-white/90">{c.careers.text}</p>
+          </div>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {team.benefits.items.map(({ icon, title: t }) => <li key={t} className="flex items-center gap-3.5 rounded-2xl border border-white/12 bg-white/[.06] px-4 py-3.5"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-b from-[#f3cf7d] to-[#c98d22] text-navy"><Icon name={icon} className="size-5" strokeWidth={2} /></span><span className="text-[0.98rem] leading-snug font-bold">{t}</span></li>)}
+          </ul>
+          <CareerButtons c={team.hero} link={site.joinHref} light className="mt-8" />
+        </div>
+      </Reveal>
+    </section>
+    ),
     reviews: (
       <section className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
       <Reveal className="min-w-0">
@@ -344,6 +389,22 @@ export default async function Home() {
         </div>
       </Reveal>
     </section>
+    ),
+    videos: clips.length > 0 && (
+      <section id="videos" className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
+        <Reveal>
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h2 className="h2"><Lines>{c.videos.title}</Lines> {c.videos.accent && <em className="text-gold">{c.videos.accent}</em>}</h2><p className="mt-2 text-[1.05rem] font-medium">{c.videos.text}</p></div><Link href="/videos" className="btn btn-line">{c.videos.button} <ArrowRight className="go size-3.5 text-gold" /></Link></div>
+          <VideoGallery videos={clips} />
+        </Reveal>
+      </section>
+    ),
+    updates: mailReady() && (
+      <section id="updates" className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
+        <Reveal className="panel grid overflow-hidden lg:grid-cols-[2fr_3fr]">
+          <div className="relative isolate overflow-hidden bg-linear-to-br from-navy to-navy-2 p-6 text-white md:p-8 xl:p-[2.8rem]"><span aria-hidden="true" className="absolute -right-16 -bottom-16 -z-10 size-64 rounded-full border-[2.2rem] border-gold-2/15" /><h2 className="h2 !text-white"><Lines>{c.updates.title}</Lines> {c.updates.accent && <em className="text-gold-2">{c.updates.accent}</em>}</h2><p className="mt-4 text-[1.05rem] leading-relaxed font-medium text-white/90">{c.updates.text}</p><p className="mt-4 font-medium text-white/85">{c.updates.note}</p><Pic src={c.updates.picture} width={520} height={520} sizes="16rem" className="mx-auto mt-8 h-auto w-56 max-lg:hidden" /></div>
+          <div className="p-5 md:p-8 xl:p-[2.8rem]"><Subscribe /></div>
+        </Reveal>
+      </section>
     ),
     blog: (
       <section className={`${wrap} pt-16 md:pt-20 xl:pt-[6.5rem] xl:pr-[3.2rem] xl:pl-[3.4rem]`}>
@@ -398,8 +459,8 @@ export default async function Home() {
             <p className="mt-4 max-w-[26rem] text-[1.05rem] leading-relaxed font-medium text-white/90">{c.contact.text}</p>
             <ul className="mt-8 space-y-4 text-[1.05rem] font-bold">
               <li><a href={site.mailHref} className="group inline-flex items-center gap-3.5 break-all hover:text-sand"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sand"><Mail className="size-5" /></span>{site.email}</a></li>
-              {site.phone && <li><a href={site.callHref} className="inline-flex items-center gap-3.5 hover:text-sand"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sand"><Phone className="size-5" /></span>{site.phone}</a></li>}
-              {site.whatsapp && <li><a href={site.whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3.5 hover:text-sand"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sand"><BrandIcon name="whatsapp" className="size-5" /></span>WhatsApp</a></li>}
+              {site.phones.map(([n, href]) => <li key={n}><a href={href} className="inline-flex items-center gap-3.5 hover:text-sand"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sand"><Phone className="size-5" /></span>{n}</a></li>)}
+              {site.whatsapps.map(([n, href]) => <li key={n}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp: ${n}`} className="inline-flex items-center gap-3.5 hover:text-sand"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sand"><BrandIcon name="whatsapp" className="size-5" /></span>{site.whatsapps.length > 1 ? n : "WhatsApp"}</a></li>)}
             </ul>
             <p className="mt-10 flex items-start gap-3 text-[0.95rem] leading-relaxed font-medium text-white/85 lg:mt-auto lg:pt-10"><LockKeyhole className="mt-0.5 size-5 shrink-0 text-sand" /> {c.contact.note}</p>
           </div>
@@ -431,14 +492,15 @@ export default async function Home() {
   };
   return (
     <>
-      <JsonLd data={{ "@type": "FinancialService", name: brand.name, url: brand.url, logo: `${brand.url}/images/logo.svg`, image: `${brand.url}/images/family.webp`, email: site.email, ...(site.phone && { telephone: site.phone }), areaServed: ["East Delhi", "Delhi NCR"], address: { "@type": "PostalAddress", ...(site.address && { streetAddress: site.address }), addressLocality: "East Delhi", addressRegion: "Delhi", addressCountry: "IN" }, sameAs: Object.values(site.social).filter(Boolean) }} />
+      <JsonLd data={{ "@type": "WebSite", name: "GRINVEST", alternateName: brand.name, url: `${brand.url}/`, inLanguage: "en-IN", publisher: { "@id": company } }} />
+      <JsonLd data={{ "@type": site.address ? "FinancialService" : "Organization", "@id": company, name: brand.name, alternateName: "GRINVEST", founder: { "@type": "Person", name: "Gaurav Thakur", url: `${brand.url}/about` }, knowsAbout: ["Mutual funds", "SIP", "Life insurance", "Health insurance", "Retirement planning"], url: brand.url, logo: `${brand.url}/images/app-512.png`, image: `${brand.url}${shareImage}`, email: site.email, ...(site.phone && { telephone: site.phone }), areaServed: "India", ...(site.address && { address: { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "IN" } }), sameAs: Object.values(site.social).filter(Boolean) }} />
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <clipPath id="clip-about" clipPathUnits="objectBoundingBox"><path d="M.16.015C.175.004.19 0 .21 0H.82C.93.005.985.1.99.28L1 .85C1 .95.97 1 .93 1H.1C.03.99-.01.9.012.78L.115.12C.125.06.14.03.16.015Z" /></clipPath>
         <clipPath id="clip-corporate" clipPathUnits="objectBoundingBox"><path d="M.19 0H.9C.975 0 1.002.1.982.24L.875.86C.855.96.82 1 .77 1H.1C.02 1-.018.86.01.7L.12.14C.135.05.155 0 .19 0Z" /></clipPath>
       </svg>
       <ScrollBar />
       <main id="main" className="overflow-x-clip">
-        <Hero c={c.hero} stats={c.stats} />
+        <Hero c={c.hero} stats={{ ...c.stats, count: calculators.length }} />
 
         {c.layout.order.filter((x) => x.on).map((x) => <Fragment key={x.id}>{parts[x.id]}</Fragment>)}
       </main>

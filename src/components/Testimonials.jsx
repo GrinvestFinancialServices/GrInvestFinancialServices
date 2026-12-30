@@ -17,7 +17,7 @@ export function Face({ name, img }) {
     : <span aria-hidden="true" className={`${box} tile grid place-items-center text-[1.7rem] font-extrabold`}>{[...name.trim()][0]?.toUpperCase()}</span>;
 }
 
-/** @param reviews [{ key, name, topic, rating, text, img, sample }] */
+/** @param reviews [{ key, name, topic, rating, text, img }] */
 export default function Testimonials({ reviews }) {
   const track = useRef(null);
   const [page, setPage] = useState(0);
@@ -58,12 +58,11 @@ export default function Testimonials({ reviews }) {
               <figure className="card flex h-full flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift xl:p-7">
                 <div className="flex items-center justify-between gap-3">
                   <Stars rating={r.rating} />
-                  {r.sample && <span className="rounded-full bg-[#f0eefb] px-2.5 py-0.5 text-[0.78rem] font-semibold">Sample review</span>}
                 </div>
                 <blockquote className="mt-4 mb-6 text-[1.05rem] leading-relaxed font-medium">“{r.text}”</blockquote>
                 <figcaption className="mt-auto flex items-center gap-4 border-t border-[#ececf6] pt-5">
                   <Face name={r.name} img={r.img} />
-                  <span><span className="block text-[1.1rem] font-bold text-navy">{r.name}</span><span className="block text-[0.93rem] font-medium">{r.topic}</span></span>
+                  <span><span className="block text-[1.1rem] font-bold text-navy">{r.name}</span><span className="block text-[0.93rem] font-medium">{[r.role, r.topic].filter(Boolean).join(" | ")}</span></span>
                 </figcaption>
               </figure>
             </li>

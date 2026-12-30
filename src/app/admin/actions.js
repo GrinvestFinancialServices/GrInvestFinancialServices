@@ -8,9 +8,12 @@ import { checkSection, mediaId, picturesOf } from "@/lib/content/check";
 import { findPage, originals, ownService, sitePages, websitePictures } from "@/lib/content/pages";
 import { checkPost, postLimits, slugify } from "@/lib/post";
 import { checkReview, reviewLimits, topicsFor } from "@/lib/review";
-import { aiSettings, checkSetting, readSettings, settingGroups } from "@/lib/settings";
+import { aiSettings, checkSetting, readSettings, replaced, settingGroups } from "@/lib/settings";
 import { addUser, changePassword, confirmCode, removeUser, requireUser, resetUser, signIn, signOut, twoStep } from "@/lib/server/auth";
 import { articleText, cleanArticle, picturesIn } from "@/lib/server/article";
+import { checkBookingSettings, isDay } from "@/lib/booking";
+import { changeAppointment, deleteAppointment, saveBooking } from "@/lib/server/appointments";
+import { changeRequest, deleteRequest } from "@/lib/server/service-desk";
 import { configured } from "@/lib/server/crypto";
 import { spentToday } from "@/lib/server/ai";
 import { audit, first, query, tooMany } from "@/lib/server/db";
@@ -86,6 +89,43 @@ export async function deleteEnquiryAction(_, f) {
   return ok("Deleted.");
 }
 
+// Appointments
+export async function appointmentAction(_, f) {
+  const user = await requireUser("owner"), id = idOf(f.get("id")), day = String(f.get("day") || ""), slot = String(f.get("slot") || "").slice(0, 5);
+  if (!id || (day && (!isDay(day) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(slot)))) return no("Please choose a date and a time.");
+  const r = await changeAppointment(id, { status: String(f.get("status") || ""), day, slot }, user.email);
+  if (r.problem) return no(r.problem);
+  revalidatePath("/admin", "layout");
+  return ok(r.mailed ? "Saved. The visitor got an email." : "Saved. Please tell the visitor by phone or WhatsApp.");
+}
+export async function deleteAppointmentAction(_, f) {
+  const user = await requireUser("owner");
+  await deleteAppointment(idOf(f.get("id")), user.email);
+  revalidatePath("/admin", "layout");
+  return ok("Deleted.");
+}
+export async function bookingTimesAction(_, f) {
+  const user = await requireUser("owner"), { value, error } = checkBookingSettings({ on: f.get("on") === "on", days: f.getAll("days"), start: f.get("start"), end: f.get("end"), minutes: f.get("minutes"), notice: f.get("notice"), ahead: f.get("ahead"), off: String(f.get("off") || "").split(/[\s,]+/).filter(Boolean) });
+  if (error) return no(error);
+  await saveBooking(value, user.email);
+  revalidatePath("/admin", "layout");
+  return ok("Saved. The new times are on the website.");
+}
+
+// Service Centre
+export async function serviceRequestAction(_, f) {
+  const user = await requireUser("owner"), r = await changeRequest(idOf(f.get("id")), String(f.get("status") || ""), user.email);
+  if (r.problem) return no(r.problem);
+  revalidatePath("/admin", "layout");
+  return ok(r.mailed ? "Saved. The client got an email." : "Saved.");
+}
+export async function deleteServiceRequestAction(_, f) {
+  const user = await requireUser("owner");
+  await deleteRequest(idOf(f.get("id")), user.email);
+  revalidatePath("/admin", "layout");
+  return ok("Deleted.");
+}
+
 // Reviews
 const states = ["pending", "approved", "rejected"];
 export async function reviewStatusAction(_, f) {
@@ -115,8 +155,9 @@ export async function saveReviewAction(_, f) {
     photo = next;
   }
   const values = [data.name, data.topic, data.rating, data.text, photo];
-  if (id) await query("UPDATE reviews SET name=?, topic=?, rating=?, text=?, photo=? WHERE id=?", [...values, id]);
-  else await query("INSERT INTO reviews (name,topic,rating,text,photo,at,status,source) VALUES (?,?,?,?,?,?,'approved','admin')", [...values, now()]);
+  values.push(data.role, data.story, f.get("featured") === "on" ? 1 : 0);
+  if (id) await query("UPDATE reviews SET name=?, topic=?, rating=?, text=?, photo=?, role=?, story=?, featured=? WHERE id=?", [...values, id]);
+  else await query("INSERT INTO reviews (name,topic,rating,text,photo,role,story,featured,at,status,source) VALUES (?,?,?,?,?,?,?,?,?,'approved','admin')", [...values, now()]);
   if (old?.photo && old.photo !== photo) await deletePicture(old.photo);
   await audit(user.email, id ? "review edited" : "testimonial added", id ? `#${id}` : data.name);
   refreshSite();
@@ -144,7 +185,7 @@ export async function uploadPictureAction(f) {
 /** Deletes pictures that no other article uses. */
 async function dropPictures(ids) {
   for (const p of new Set(ids)) {
-    const used = (await first("SELECT 1 AS x FROM posts WHERE body LIKE ? OR image = ?", [`%${p}%`, `/api/media/${p}`])) || (await first("SELECT 1 AS x FROM pages WHERE value LIKE ?", [`%${p}%`])) || (await first("SELECT 1 AS x FROM reviews WHERE photo = ?", [p]));
+    const used = (await first("SELECT 1 AS x FROM posts WHERE body LIKE ? OR image = ?", [`%${p}%`, `/api/media/${p}`])) || (await first("SELECT 1 AS x FROM pages WHERE value LIKE ?", [`%${p}%`])) || (await first("SELECT 1 AS x FROM reviews WHERE photo = ?", [p])) || (await first("SELECT 1 AS x FROM letters WHERE body LIKE ?", [`%${p}%`])) || (await first("SELECT 1 AS x FROM videos WHERE image = ?", [`/api/media/${p}`]));
     if (!used) await deletePicture(p);
   }
 }
@@ -168,10 +209,10 @@ export async function savePostAction(_, f) {
     image = next ? `/api/media/${next}` : "";
   }
   const published = data.status === "published" ? old?.published || now().slice(0, 10) : old?.published || null;
-  const values = [data.slug, data.title, data.excerpt, data.body, data.category, image, data.seo_title, data.seo_desc, data.status, reviewed, published, now()];
+  const values = [data.slug, data.title, data.excerpt, data.body, data.category, image, data.seo_title, data.seo_desc, data.status, reviewed, published, data.featured, now()];
   let at = id;
-  if (id) await query("UPDATE posts SET slug=?, title=?, excerpt=?, body=?, category=?, image=?, seo_title=?, seo_desc=?, status=?, reviewed_by=?, published=?, updated=? WHERE id=?", [...values, id]);
-  else at = (await query("INSERT INTO posts (slug,title,excerpt,body,category,image,seo_title,seo_desc,status,reviewed_by,published,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id", values))[0].id;
+  if (id) await query("UPDATE posts SET slug=?, title=?, excerpt=?, body=?, category=?, image=?, seo_title=?, seo_desc=?, status=?, reviewed_by=?, published=?, featured=?, updated=? WHERE id=?", [...values, id]);
+  else at = (await query("INSERT INTO posts (slug,title,excerpt,body,category,image,seo_title,seo_desc,status,reviewed_by,published,featured,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id", values))[0].id;
   if (old?.image.startsWith("/api/media/") && old.image !== image) await deletePicture(old.image.split("/").pop());
   if (old) await dropPictures(picturesIn(old.body).filter((p) => !data.body.includes(p)));
   await audit(user.email, old?.status !== data.status && data.status === "published" ? "article published" : old?.status === "published" && data.status === "draft" ? "article unpublished" : "article saved", data.title);
@@ -397,6 +438,7 @@ async function saveSettings(user, fields, f, name) {
     const { value, error } = checkSetting(key, type, f.get(key));
     if (error) return no(`${label}: ${error}`);
     values.push([key, value]);
+    if (value === replaced[key]) values.push([`keep-${key}`, "1"]);
   }
   const before = await getSettings();
   for (const [k, v] of values) await query("INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [k, v]);

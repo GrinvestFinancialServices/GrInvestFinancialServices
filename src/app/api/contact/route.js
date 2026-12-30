@@ -14,7 +14,8 @@ export async function POST(request) {
   if (Object.keys(errors).length) return reply(422, { error: "invalid", errors });
   try {
     if (await tooMany(`enquiry:${visitor(request.headers)}`, 5, 600_000) || await tooMany("enquiry:all", 60, 600_000)) return reply(429, { error: "too_many" });
-    return (await deliverEnquiry(data)) ? reply(200, { ok: true }) : reply(503, { error: "unavailable" });
+    const ref = await deliverEnquiry(data);
+    return ref ? reply(200, { ok: true, ref }) : reply(503, { error: "unavailable" });
   } catch (e) {
     console.error("Contact form failed.", e.message);
     return reply(503, { error: "unavailable" });

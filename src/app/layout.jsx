@@ -1,5 +1,6 @@
 import { Figtree, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { shareImage } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { getSettings } from "@/lib/server/settings";
 
@@ -11,10 +12,12 @@ const serif = Source_Serif_4({
 
 const metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} | Wealth Management in East Delhi`, template: "%s | GRINVEST" },
+  title: { default: "GRINVEST | Mutual Funds, SIP, Insurance & Wealth Planning", template: "%s | GRINVEST" },
   description:
-    "Mutual funds, SIP, insurance, retirement and corporate financial planning for individuals, families and organizations in East Delhi and Delhi NCR.",
-  openGraph: { title: site.name, siteName: "GRINVEST", locale: "en_IN", type: "website", images: ["/images/family.webp"] },
+    "Mutual funds, SIP, insurance, retirement and corporate financial planning for individuals, families and organizations.",
+  // Title and description come from each page. "./" is the address of the page itself.
+  openGraph: { siteName: "GRINVEST", locale: "en_IN", type: "website", url: "./", images: [{ url: shareImage, width: 1200, height: 630, alt: site.name }] },
+  twitter: { card: "summary_large_image" },
 };
 
 export async function generateMetadata() {

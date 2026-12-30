@@ -9,6 +9,9 @@ import { MessageCircle, RotateCcw, SendHorizontal, X } from "lucide-react";
 import Markdown from "./Markdown";
 import BrandIcon from "./BrandIcons";
 import { useSite } from "./SiteProvider";
+import { PdfButton } from "./ReportBar";
+import { bookHref } from "@/lib/site";
+import { chatReport } from "@/lib/reports";
 import { chatLanguage, chatLanguages, chatText } from "@/lib/chat-text";
 
 /** Any button can open the assistant: dispatch this event, with an optional question. */
@@ -102,6 +105,7 @@ export default function ChatWidget() {
                     {m.error && <p className="mt-2 rounded-xl bg-[#fdeeec] px-4 py-3 text-[0.93rem] font-semibold text-[#9b241b]">{m.error} <Link href="/contact" className="underline">{t.form}</Link></p>}
                   </div>
               ))}
+              {!busy && items.some((m) => !m.me && m.text) && <div className="mt-4 flex flex-wrap items-center gap-2 text-[0.88rem]"><PdfButton kind="chat" make={() => chatReport(items)} className="btn btn-line !min-h-9 !px-3.5 !text-[0.86rem]">{t.pdf}</PdfButton><Link href={bookHref} onClick={() => setOpen(false)} className="btn btn-line !min-h-9 !px-3.5 !text-[0.86rem]">{t.book}</Link></div>}
               <div ref={end} />
             </div>
 

@@ -7,6 +7,7 @@ import { Empty, Stats, Tabs, Title } from "@/components/admin/Parts";
 import { requireUser } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
 import { deleteFaqAction, moveFaqAction, saveFaqAction, toggleFaqAction } from "../../actions";
+import { withoutPlace } from "@/lib/content/place";
 
 export const metadata = { title: "FAQs" };
 const Fields = ({ f, next }) => (
@@ -23,7 +24,7 @@ const words = { kind: "question", head: "Question and answer", on: "On the websi
 
 export default async function FaqsAdmin({ searchParams }) {
   await requireUser();
-  const all = (await query("SELECT * FROM faqs ORDER BY pos, id")).map((f, i) => ({ ...f, at: i + 1 })), live = all.filter((f) => f.live), home = new Set(live.slice(0, 5).map((f) => f.id));
+  const all = (await query("SELECT * FROM faqs ORDER BY pos, id")).map((f, i) => ({ ...f, q: withoutPlace(f.q), a: withoutPlace(f.a), at: i + 1 })), live = all.filter((f) => f.live), home = new Set(live.slice(0, 5).map((f) => f.id));
   const lists = { all, live, hidden: all.filter((f) => !f.live) }, want = (await searchParams).show, tab = Object.hasOwn(lists, want) ? want : "all", list = lists[tab];
   return (<>
     <Title icon={MessageCircleQuestionMark} text="The first five questions on the website also appear on the home page. The AI assistant uses these answers too." action={<Popup label={<><Plus className="size-4" /> Add Question</>} title="Add a question"><ActionForm action={saveFaqAction} submit="Add" clear><Fields next={all.length + 1} /></ActionForm></Popup>}>FAQs</Title>

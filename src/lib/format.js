@@ -20,6 +20,8 @@ export function duration(months) {
   return [y && `${y} year${y > 1 ? "s" : ""}`, m && `${m} month${m > 1 ? "s" : ""}`].filter(Boolean).join(" ") || "0 months";
 }
 
-export const show = (value, kind) => ({ money, percent, duration, number }[kind || "money"])(value);
+const times = (n) => `${n.toFixed(1)} times`, months = (n) => `${n.toFixed(1)} months`;
+
+export const show = (value, kind) => ({ money, percent, duration, number, times, months }[kind || "money"])(value);
 
 export const longDate = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

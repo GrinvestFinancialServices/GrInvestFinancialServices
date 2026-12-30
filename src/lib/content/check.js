@@ -36,6 +36,7 @@ function value(f, raw, known, icons, label = f.label) {
   v = f.type === "line" || f.type === "url" ? v.replace(/\s+/g, " ").trim() : f.type === "head" ? v.split("\n").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n") : v.replace(/\n{3,}/g, "\n\n").trim();
   if (!v && !f.optional) fail(label, "please write something here.");
   if (v.length > f.max) fail(label, `use up to ${f.max} characters.`);
+  if (!v) return v;
   if (f.type === "url") { let u; try { u = new URL(v); } catch { fail(label, "please paste the full https:// link."); } if (u.protocol !== "https:" || u.username || u.password) fail(label, "please paste the full https:// link."); return u.href; }
   return v;
 }

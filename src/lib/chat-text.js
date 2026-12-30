@@ -6,13 +6,13 @@ export const chatText = {
   en: {
     note: "AI, not a person", choose: "Chat language", restart: "Start a new chat", close: "Close chat", log: "Conversation", writing: "Writing an answer",
     label: "Your message", placeholder: "Type your question…", send: "Send", lost: "The connection was lost. Please try again.", form: "Contact form",
-    rules: "General information, not advice. AI can make mistakes. Do not share PAN, Aadhaar or OTP.", policy: "AI policy", whatsapp: "Continue on WhatsApp",
+    rules: "General information, not advice. AI can make mistakes. Do not share PAN, Aadhaar or OTP.", policy: "AI policy", whatsapp: "Continue on WhatsApp", pdf: "Save as PDF", book: "Book a free consultation",
     starters: ["What is a SIP?", "Which calculator should I use for retirement?", "What is the waiting period in health insurance?", "I want to talk to the team"],
   },
   hi: {
     note: "AI है, इंसान नहीं", choose: "चैट की भाषा", restart: "नई चैट शुरू करें", close: "चैट बंद करें", log: "बातचीत", writing: "जवाब लिखा जा रहा है",
     label: "आपका संदेश", placeholder: "अपना सवाल लिखें…", send: "भेजें", lost: "कनेक्शन टूट गया। कृपया फिर से कोशिश करें।", form: "संपर्क फ़ॉर्म",
-    rules: "यह सामान्य जानकारी है, सलाह नहीं। AI से गलती हो सकती है। PAN, आधार या OTP न बताएं।", policy: "AI नीति", whatsapp: "WhatsApp पर बात करें",
+    rules: "यह सामान्य जानकारी है, सलाह नहीं। AI से गलती हो सकती है। PAN, आधार या OTP न बताएं।", policy: "AI नीति", whatsapp: "WhatsApp पर बात करें", pdf: "PDF सेव करें", book: "मुफ़्त अपॉइंटमेंट बुक करें",
     starters: ["SIP क्या होता है?", "रिटायरमेंट के लिए कौन सा कैलकुलेटर सही है?", "हेल्थ इंश्योरेंस में वेटिंग पीरियड क्या होता है?", "मुझे टीम से बात करनी है"],
   },
 };

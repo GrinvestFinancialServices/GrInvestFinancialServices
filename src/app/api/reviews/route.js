@@ -17,14 +17,14 @@ export async function POST(request) {
     const form = await new Response(raw, { headers: { "Content-Type": type } }).formData().catch(() => null);
     if (!form) return reply(400, { error: "bad_request" });
     if (form.get("website")) return reply(200, { ok: true }); // hidden field that only bots fill in
-    const { data, errors } = checkReview(Object.fromEntries(["name", "topic", "rating", "text"].map((k) => [k, form.get(k)])), topicsFor(await getOffer()));
+    const { data, errors } = checkReview(Object.fromEntries(["name", "role", "topic", "rating", "text"].map((k) => [k, form.get(k)])), topicsFor(await getOffer()));
     if (form.get("consent") !== "on") errors.consent = "Please tick this box so we can publish your review.";
     const photo = form.get("photo"), hasPhoto = typeof photo === "object" && photo?.size > 0;
     if (hasPhoto && photo.size > reviewLimits.photo) errors.photo = "Please choose a photo smaller than 3 MB.";
     if (Object.keys(errors).length) return reply(422, { error: "invalid", errors });
     const id = hasPhoto ? await savePicture(Buffer.from(await photo.arrayBuffer()), { width: 400, height: 400 }) : null;
     if (hasPhoto && !id) return reply(422, { error: "invalid", errors: { photo: "Please choose a JPG, PNG or WebP photo." } });
-    await query("INSERT INTO reviews (at,name,topic,rating,text,photo) VALUES (?,?,?,?,?,?)", [new Date().toISOString(), data.name, data.topic, data.rating, data.text, id]);
+    await query("INSERT INTO reviews (at,name,topic,rating,text,photo,role) VALUES (?,?,?,?,?,?,?)", [new Date().toISOString(), data.name, data.topic, data.rating, data.text, id, data.role]);
     return reply(200, { ok: true });
   } catch (e) {
     console.error("Review form failed.", e.message);

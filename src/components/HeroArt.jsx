@@ -6,7 +6,7 @@ import Pic, { Lines } from "./Pic";
 import BrandIcon from "./BrandIcons";
 import { Face, Stars } from "./Testimonials";
 import { calculate, findCalculator } from "@/lib/calculators";
-import { longDate, money } from "@/lib/format";
+import { longDate, money, percent } from "@/lib/format";
 
 // The picture side of each page hero. Every page has its own.
 
@@ -39,18 +39,23 @@ export function ServiceFan({ services, corporate, stand }) {
 /** Contact: a navy card with the real contact details. */
 export function ContactCard({ site, c }) {
   const rows = [
-    [<Mail key="i" className="size-5" />, "Email", site.email, site.mailHref], site.phone && [<Phone key="i" className="size-5" />, "Call", site.phone, site.callHref],
-    site.whatsapp && [<BrandIcon key="i" name="whatsapp" className="size-5" />, "WhatsApp", site.whatsapp, site.whatsappHref], [<MapPin key="i" className="size-5" />, site.address ? "Office" : "Area we serve", site.address || site.location],
+    [<Mail key="i" className="size-5" />, "Email", [[site.email, site.mailHref]]], site.phones.length > 0 && [<Phone key="i" className="size-5" />, "Call", site.phones],
+    site.whatsapps.length > 0 && [<BrandIcon key="i" name="whatsapp" className="size-5" />, "WhatsApp", site.whatsapps], site.address && [<MapPin key="i" className="size-5" />, "Office", [[site.address]]],
   ].filter(Boolean);
   return (
     <div className="relative rounded-[1.8rem] border-r-4 border-b-4 border-gold-2 bg-linear-to-br from-navy to-navy-2 p-6 text-white shadow-lift sm:p-8 xl:[transform:perspective(90rem)_rotateY(-7deg)_rotateX(2deg)]">
       <h2 className="font-serif text-[1.7rem] font-extrabold"><Lines>{c.title}</Lines> {c.accent && <em className="text-[#f0b844]">{c.accent}</em>}</h2>
       <div className="mt-4 grid items-center gap-4 sm:grid-cols-[1fr_auto]">
         <ul className="min-w-0">
-          {rows.map(([icon, label, value, href]) => {
-            const body = <><span className="tile grid size-11 shrink-0 place-items-center rounded-xl">{icon}</span><span className="min-w-0"><span className="block text-[0.88rem] font-medium text-white/85">{label}</span><span className="block text-[1.05rem] font-bold break-words whitespace-pre-line">{value}</span></span></>;
-            return <li key={label} className="border-b border-white/12 last:border-0">{href ? <a href={href} {...(label === "WhatsApp" ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-center gap-3.5 py-2.5 transition hover:text-sand">{body}</a> : <div className="flex items-center gap-3.5 py-2.5">{body}</div>}</li>;
-          })}
+          {rows.map(([icon, label, values]) => (
+            <li key={label} className="flex items-center gap-3.5 border-b border-white/12 py-2.5 last:border-0">
+              <span className="tile grid size-11 shrink-0 place-items-center rounded-xl">{icon}</span>
+              <span className="min-w-0">
+                <span className="block text-[0.88rem] font-medium text-white/85">{label}</span>
+                {values.map(([text, href]) => { const look = "block text-[1.05rem] font-bold break-words whitespace-pre-line"; return href ? <a key={text} href={href} aria-label={`${label}: ${text}`} {...(label === "WhatsApp" ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`${look} py-0.5 transition hover:text-sand`}>{text}</a> : <span key={text} className={look}>{text}</span>; })}
+              </span>
+            </li>
+          ))}
         </ul>
         <Art name={c.picture} preload sizes="16rem" className="w-[11rem] max-sm:hidden xl:w-[15.5rem]" />
       </div>
@@ -98,18 +103,31 @@ export function CalculatorWidgets({ picture }) {
   );
 }
 
-/** Compare: two blank fund cards. No real names or returns, so nothing looks like a recommendation. */
-export function VersusCards() {
-  const rows = [["Category", 78, 62], ["Latest NAV", 52, 70], ["1 year return", 66, 48], ["3 year return", 44, 74], ["5 year return", 72, 58]];
+/** Compare: two funds with their real figures. `example` marks funds that the visitor did not choose. */
+export function VersusCards({ funds, example }) {
+  const keys = [["1Y", "1 year return"], ["3Y", "3 year return (per year)"], ["5Y", "5 year return (per year)"]];
+  const value = (f, k) => (f.s.option === "Growth" ? f.h.returns.find((r) => r.key === k)?.value ?? null : null);
+  const top = Math.max(1, ...funds.flatMap((f) => keys.map(([k]) => Math.abs(value(f, k) ?? 0))));
   return (
-    <div aria-hidden="true" className="relative grid grid-cols-2 gap-8 sm:gap-16 xl:gap-20">
-      {["Fund A", "Fund B"].map((name, i) => (
-        <div key={name} className={`overflow-hidden rounded-[1.4rem] border border-gold-2/60 bg-white shadow-lift ${i ? "rotate-2" : "-rotate-2"}`}>
-          <p className="flex items-center gap-2 bg-linear-to-r from-navy to-navy-2 px-4 py-2 font-serif text-[1.1rem] font-extrabold whitespace-nowrap text-white sm:px-5 xl:text-[1.4rem]"><Art name={i ? "coins" : "chart"} float={false} sizes="5rem" className="w-10 sm:w-12 xl:w-14" />{name}</p>
-          <ul className="px-4 py-2 sm:px-5">{rows.map((r) => <li key={r[0]} className="border-b border-[#ececf6] py-3 last:border-0"><span className="text-[0.9rem] font-semibold">{r[0]}</span><span className="mt-1.5 block h-2 rounded-full bg-[#eceaf8]"><span className={`block h-full rounded-full ${i ? "bg-gold-2" : "bg-[#3b4fc4]"}`} style={{ width: `${r[i + 1]}%` }} /></span></li>)}</ul>
-        </div>
-      ))}
-      <Image src="/images/hero-vs.webp" alt="" width={600} height={608} sizes="8rem" className="absolute top-1/2 left-1/2 h-auto w-14 -translate-1/2 drop-shadow-[0_.8rem_1rem_rgb(43_41_105/.35)] sm:w-24 xl:w-28" />
+    <div>
+      <div className="relative grid grid-cols-2 gap-3 sm:gap-10 xl:gap-12">
+        {funds.map((f, i) => (
+          <Link key={f.s.code} href={`/mutual-funds/${f.s.code}`} className="flex flex-col overflow-hidden rounded-[1.4rem] border border-gold-2/60 bg-white shadow-lift transition duration-300 hover:-translate-y-1">
+            <span className="flex min-h-[4.6rem] items-center bg-linear-to-r from-navy to-navy-2 px-4 py-3 text-[0.95rem] leading-tight font-extrabold text-white sm:px-5 xl:text-[1.08rem]"><span className="line-clamp-3">{f.s.name}</span></span>
+            <span className="flex flex-1 flex-col px-4 py-3 sm:px-5">
+              <span className="block text-[0.82rem] leading-snug font-semibold sm:min-h-[2.4rem]">{f.s.category}</span>
+              <span className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-[#ececf6] pt-2.5"><span className="text-[0.88rem] font-semibold">Latest NAV</span><b className="text-[1.15rem] text-navy tabular-nums">₹{f.s.nav.toFixed(2)}</b></span>
+              {keys.map(([k, label]) => { const v = value(f, k); return (
+                <span key={k} className="mt-2.5 block border-t border-[#ececf6] pt-2.5">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="text-[0.88rem] font-semibold">{label}</span><b className={`tabular-nums ${v < 0 ? "text-[#b3261e]" : "text-navy"}`}>{v === null ? "–" : percent(v, true)}</b></span>
+                  <span aria-hidden="true" className="mt-1.5 block h-2 rounded-full bg-[#eceaf8]"><span className={`block h-full rounded-full ${v < 0 ? "bg-[#c0362c]" : i ? "bg-gold-2" : "bg-[#3b4fc4]"}`} style={{ width: `${(Math.abs(v ?? 0) / top) * 100}%` }} /></span>
+                </span>); })}
+            </span>
+          </Link>
+        ))}
+        <Image src="/images/hero-vs.webp" alt="" width={600} height={608} sizes="5rem" className="pointer-events-none absolute top-[4.6rem] left-1/2 h-auto w-11 -translate-1/2 drop-shadow-[0_.5rem_.7rem_rgb(43_41_105/.35)] sm:w-16 xl:w-20" />
+      </div>
+      <p className="mt-3 text-center text-[0.86rem] font-semibold">{example ? "Example only, not a recommendation. " : ""}NAV of {longDate(funds[0].s.date)}. Past returns are not a promise of future returns.</p>
     </div>
   );
 }

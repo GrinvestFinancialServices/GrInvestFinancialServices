@@ -9,3 +9,6 @@ out/
 data/
 backups/
 *.backup
+
+# Status sheet for the client, not for the public repository
+docs/*.xlsx

@@ -1,8 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
-import { CalendarDays, ChartNoAxesCombined, Info, Percent, RotateCcw, Sprout, Table2, TrendingUp, Wallet } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { CalendarDays, ChartNoAxesCombined, Info, ListChecks, Percent, Plus, RotateCcw, X, Sprout, Table2, TrendingUp, Wallet } from "lucide-react";
 import TrendChart from "./TrendChart";
+import ReportBar from "./ReportBar";
+import { calculatorReport, calculatorText } from "@/lib/reports";
+import { track } from "@/lib/stats";
 import { calculatorIcons } from "./icons";
 import { seriesColors } from "@/lib/colors";
 import { calculate, findCalculator } from "@/lib/calculators";
@@ -48,6 +51,44 @@ function Input({ f, value, onChange, bad, picks }) {
   );
 }
 
+const box = (bad) => `min-h-12 rounded-xl border bg-white px-3 font-bold text-navy outline-none focus:border-gold focus:outline-2 focus:outline-gold/40 ${bad ? "border-[#c0362c]" : "border-[#d9d8ea]"}`;
+const Row = ({ children }) => <div className="border-b border-[#e9e7f4] py-5 first:pt-0 last:border-0 last:pb-0">{children}</div>;
+
+/** One of a few choices, as buttons. */
+function Choice({ f, value, onChange }) {
+  return (
+    <Row><fieldset>
+      <legend className="flex items-center gap-2.5 text-[1.04rem] font-bold text-navy"><ListChecks className="size-5 shrink-0 text-gold" strokeWidth={2.1} />{f.label}</legend>
+      <div className="mt-3 flex flex-wrap gap-2">{f.options.map((o, i) => { const on = Number(value) === i; return <button key={o} type="button" aria-pressed={on} onClick={() => onChange(String(i))} className={`min-h-11 flex-auto cursor-pointer rounded-xl border px-4 text-[0.95rem] font-bold transition ${on ? "border-navy bg-navy text-white" : "border-[#e1dff0] bg-white text-navy hover:border-gold hover:bg-[#fffaf0]"}`}>{o}</button>; })}</div>
+    </fieldset></Row>
+  );
+}
+
+function DateInput({ f, value, onChange, bad }) {
+  const id = useId();
+  return <Row><div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><label htmlFor={id} className="flex items-center gap-2.5 text-[1.04rem] font-bold text-navy"><CalendarDays className="size-5 shrink-0 text-gold" strokeWidth={2.1} />{f.label}</label><input id={id} type="date" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={bad} className={box(bad)} /></div></Row>;
+}
+
+/** Lines with a date and amounts, for the XIRR calculators. */
+function TableInput({ f, value, onChange, bad }) {
+  const set = (n, i, v) => onChange(value.map((r, k) => (k === n ? r.map((c, j) => (j === i ? v : c)) : r)));
+  return (
+    <Row><fieldset>
+      <legend className="flex items-center gap-2.5 text-[1.04rem] font-bold text-navy"><Wallet className="size-5 shrink-0 text-gold" strokeWidth={2.1} />{f.label}</legend>
+      <div className="mt-3 grid gap-3">
+        {value.map((r, n) => (
+          <div key={n} role="group" aria-label={`Line ${n + 1}`} className="grid grid-cols-2 items-end gap-2 rounded-xl border border-[#e9e7f4] bg-white/70 p-3 sm:grid-cols-[1.15fr_1fr_1fr_2.75rem] sm:border-0 sm:bg-transparent sm:p-0">
+            {f.cols.map(([key, label, type], i) => <label key={key} className={`min-w-0 ${i ? "" : "max-sm:col-span-2"}`}><span className={`mb-1 block text-[0.85rem] font-semibold ${n ? "sm:sr-only" : ""}`}>{label}</span><input type={type === "date" ? "date" : "number"} {...(type !== "date" && { inputMode: "decimal", min: 0, step: "any" })} value={r[i]} onChange={(e) => set(n, i, e.target.value)} className={`no-spin w-full min-w-0 tabular-nums ${box(bad)}`} /></label>)}
+            <button type="button" onClick={() => onChange(value.filter((_, k) => k !== n))} disabled={value.length < 2} aria-label={`Remove line ${n + 1}`} className="grid min-h-11 cursor-pointer place-items-center rounded-xl text-navy hover:bg-[#f0eefb] disabled:cursor-default disabled:opacity-30 max-sm:col-span-2"><X className="size-5" /></button>
+          </div>
+        ))}
+      </div>
+      {value.length < f.most && <button type="button" onClick={() => onChange([...value, f.cols.map(([, , type], i) => (type === "date" ? value.at(-1)?.[i] || "" : ""))])} className="btn btn-line mt-4"><Plus className="size-4 text-gold" /> Add a line</button>}
+    </fieldset></Row>
+  );
+}
+const special = { choice: Choice, date: DateInput, table: TableInput };
+
 /** Two shares of one total. The legend carries every value, so the ring itself is decoration. */
 function Donut({ split, total, title }) {
   const R = 78, C = 2 * Math.PI * R, share = Math.max(0, split[0][1]) / total, gap = share > 0.004 && share < 0.996 ? 3 : 0;
@@ -69,15 +110,16 @@ function Donut({ split, total, title }) {
 
 export default function CalculatorTool({ slug }) {
   const calc = findCalculator(slug), Icon = calculatorIcons[slug];
-  const start = Object.fromEntries(calc.fields.map((f) => [f.key, String(f.def)]));
+  const start = Object.fromEntries(calc.fields.map((f) => [f.key, f.unit === "table" ? f.def.map((r) => r.map((c) => (c === 0 ? "" : String(c)))) : String(f.def)]));
   const [input, setInput] = useState(start);
   const [last, setLast] = useState(() => calculate(calc, start).result);
-  const [table, setTable] = useState(false);
+  const [table, setTable] = useState(false), used = useRef(false);
   const out = calculate(calc, input), r = out.result || last;
   const change = (key, v) => {
     const next = { ...input, [key]: v }, res = calculate(calc, next).result;
     setInput(next);
     if (res) setLast(res);
+    if (!used.current) { used.current = true; track("calculator", slug); } // once per visit of the page
   };
   const [label, value, kind] = r.main, total = r.split?.reduce((a, [, v]) => a + Math.max(0, v), 0), loan = calc.group === "Loan", dim = `transition-opacity ${out.error ? "opacity-50" : ""}`;
   const facts = total > 0 && [
@@ -88,7 +130,7 @@ export default function CalculatorTool({ slug }) {
   const chart = (
     <section aria-label="Chart" className={`panel min-w-0 !shadow-lift p-5 md:p-7 ${dim}`}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-3 font-serif text-[1.45rem] font-extrabold text-navy"><span className="tile grid size-11 place-items-center rounded-xl"><ChartNoAxesCombined className="size-6" /></span>Year by year</h2>
+        <h2 className="flex items-center gap-3 font-serif text-[1.45rem] font-extrabold text-navy"><span className="tile grid size-11 place-items-center rounded-xl"><ChartNoAxesCombined className="size-6" /></span>{r.chart.heading || "Year by year"}</h2>
         <div role="group" aria-label="Show the figures as" className="flex rounded-full border border-[#e1dff0] bg-white p-1">
           {[["Chart", ChartNoAxesCombined, false], ["Table", Table2, true]].map(([t, I, on]) => <button key={t} type="button" aria-pressed={table === on} onClick={() => setTable(on)} className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[0.92rem] font-bold transition ${table === on ? "bg-navy text-white" : "text-navy hover:text-gold"}`}><I className="size-4" />{t}</button>)}
         </div>
@@ -113,7 +155,7 @@ export default function CalculatorTool({ slug }) {
             <h2 className="flex items-center gap-3 font-serif text-[1.45rem] leading-tight font-extrabold text-navy xl:text-[1.6rem]"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-[#c98d22] to-[#9c6206] text-white"><Icon className="size-6" strokeWidth={1.9} /></span><span>Enter your <em className="text-gold">numbers</em></span></h2>
             <button type="button" onClick={() => { setInput(start); setLast(calculate(calc, start).result); }} className="btn btn-line !px-4"><RotateCcw className="size-4 text-gold" /> Reset</button>
           </div>
-          <div className="flex flex-1 flex-col">{calc.fields.map((f) => <Input key={f.key} f={f} value={input[f.key]} onChange={(v) => change(f.key, v)} bad={out.field === f.key} picks={calc.fields.length < 6} />)}</div>
+          <div className="flex flex-1 flex-col">{calc.fields.map((f) => { const Part = special[f.unit] || Input; return <Part key={f.key} f={f} value={input[f.key]} onChange={(v) => change(f.key, v)} bad={out.field === f.key} picks={calc.fields.length < 6} />; })}</div>
           <p role="alert" className={out.error ? "mt-5 rounded-xl bg-[#fdeeec] px-4 py-3 font-semibold text-[#9b241b]" : "sr-only"}>{out.error}</p>
         </form>
 
@@ -136,6 +178,7 @@ export default function CalculatorTool({ slug }) {
         </div>
       </div>
       {facts && chart}
+      <ReportBar name kind="calculator" disabled={Boolean(out.error)} make={(name) => calculatorReport(calc, out, name)} text={out.error ? "" : calculatorText(calc, out)} />
     </div>
   );
 }

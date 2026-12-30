@@ -5,7 +5,7 @@ const COVER_NOTE = "Insurance is subject to the terms, conditions and exclusions
 export const services = [
   {
     slug: "mutual-funds-sip", icon: "chart", title: "Mutual Funds & SIP", service: "Mutual Funds & SIP", short: "Invest systematically for long-term wealth",
-    heading: ["Start small.", "Stay regular."], seo: ["Mutual Funds & SIP in East Delhi", "Learn how mutual funds and SIPs work and start a SIP with guidance from GRINVEST Financial Services in East Delhi and Delhi NCR."],
+    heading: ["Start small.", "Stay regular."], seo: ["Mutual Funds & SIP: Learn and Start Investing", "Learn how mutual funds and SIPs work and start a SIP with guidance from GRINVEST Financial Services."],
     intro: "A mutual fund collects money from many investors and invests it in shares, bonds or other assets. A SIP lets you invest a fixed amount in a fund every month, so you do not need a large sum or perfect timing.",
     details: [["Fund types explained", "We explain equity, debt, hybrid, index and ELSS funds in plain language, including what can go wrong with each."], ["SIP, lumpsum, STP and SWP", "Understand when each method is useful, from building money monthly to drawing a regular income later."], ["Matching funds to goals", "We look at your goal, time and comfort with risk before we discuss fund categories."], ["Paperwork and support", "Get help with KYC, starting a SIP, changing it and understanding your statements."]],
     benefits: ["Start with a small monthly amount", "Spread your money across many investments", "Professional fund management", "Most open-ended funds let you withdraw when you need to", "Buying every month spreads your purchase cost"],
@@ -14,7 +14,7 @@ export const services = [
   },
   {
     slug: "wealth-management", icon: "layers", title: "Wealth Management", service: "Wealth Management", short: "Build, grow and preserve wealth",
-    heading: ["One clear view of", "all your money."], seo: ["Wealth Management in East Delhi & Delhi NCR", "Bring your investments, insurance and goals together with wealth management support from GRINVEST Financial Services, East Delhi."],
+    heading: ["One clear view of", "all your money."], seo: ["Wealth Management Services in India", "Bring your investments, insurance and goals together with wealth management support from GRINVEST Financial Services."],
     intro: "Many families hold deposits, funds, policies and property that were never planned together. Wealth management brings them into one picture, so every part has a purpose.",
     details: [["Complete review", "We list what you own, what you owe and what is protected, and look for gaps and overlaps."], ["Asset allocation", "We discuss how to divide money between growth, stability and quick access, based on your goals and risk comfort."], ["Regular reviews", "Goals, income and markets change. Scheduled reviews keep the plan close to real life."], ["Family readiness", "We help you organise nominations and records, so your family can find everything when needed."]],
     benefits: ["All your finances in one view", "Decisions linked to goals, not to market noise", "Protection planned with growth", "Regular reviews with a person you know"],
@@ -23,7 +23,7 @@ export const services = [
   },
   {
     slug: "financial-planning", icon: "target", title: "Financial Planning", service: "Financial Planning", short: "Goal-based, holistic financial planning",
-    heading: ["Give every goal", "a plan."], seo: ["Financial Planning in East Delhi", "Goal-based financial planning support for families and professionals in East Delhi and Delhi NCR from GRINVEST Financial Services."],
+    heading: ["Give every goal", "a plan."], seo: ["Financial Planning for Families in India", "Goal-based financial planning support for families and professionals from GRINVEST Financial Services."],
     intro: "Financial planning turns “I should save more” into clear steps: how much, for what, by when. It covers daily money, emergencies, protection and long-term goals.",
     details: [["Cash flow and budget", "See where your income goes and how much you can comfortably invest."], ["Emergency fund", "Set aside money for surprises before you take market risk."], ["Protection first", "Check life and health cover, so one event does not break the plan."], ["Goal roadmap", "Give each goal a cost, a date and a monthly amount, and review it regularly."]],
     benefits: ["A written plan you can follow", "Clear priorities when money is limited", "Fewer decisions based on fear or excitement", "Progress you can measure"],
@@ -32,7 +32,7 @@ export const services = [
   },
   {
     slug: "retirement-planning", icon: "armchair", title: "Retirement Planning", service: "Retirement Planning", short: "Plan a financially independent retirement",
-    heading: ["Retire from work,", "not from life."], seo: ["Retirement Planning in East Delhi", "Estimate your retirement corpus and plan a steady income after work with GRINVEST Financial Services, East Delhi and Delhi NCR."],
+    heading: ["Retire from work,", "not from life."], seo: ["Retirement Planning: Corpus & Monthly Income", "Estimate your retirement corpus and plan a steady income after work with GRINVEST Financial Services."],
     intro: "Retirement can last 25 years or more, and prices keep rising throughout. Planning early helps you build enough money and turn it into a regular income later.",
     details: [["Estimate the corpus", "We start with your present expenses and account for inflation and the length of retirement."], ["Build it steadily", "We combine SIPs with the EPF, PPF, NPS or other savings that you already have."], ["Lower the risk in time", "As retirement comes closer, we discuss moving part of the money to steadier options."], ["Create an income", "We explain withdrawal plans, annuities and keeping cash for the first few years."]],
     benefits: ["Know your target number", "Prepare for rising prices", "Plan for medical costs separately", "Depend less on others"],
@@ -41,7 +41,7 @@ export const services = [
   },
   {
     slug: "child-future-planning", icon: "graduation", title: "Child Future Planning", service: "Child Future Planning", short: "Secure your child’s education and future",
-    heading: ["Their dreams,", "your plan."], seo: ["Child Education & Future Planning in East Delhi", "Plan for your child’s education and future with goal-based investing and protection from GRINVEST Financial Services."],
+    heading: ["Their dreams,", "your plan."], seo: ["Child Education & Future Planning", "Plan for your child’s education and future with goal-based investing and protection from GRINVEST Financial Services."],
     intro: "School, college and other milestones come on fixed dates, and their costs keep rising. Starting early makes the monthly amount smaller and the plan calmer.",
     details: [["Cost of education", "Estimate what a course may cost when your child is ready for it."], ["Separate goals", "Keep education, marriage and other goals apart, each with its own time frame."], ["Protect the plan", "With enough life cover for the parents, the plan can continue even in difficult times."], ["Reduce risk near the date", "Move money gradually to steadier options as the fee date comes closer."]],
     benefits: ["Smaller monthly investments with an early start", "Less dependence on education loans", "Goals protected with life cover", "Money available close to the fee date"],
@@ -50,7 +50,7 @@ export const services = [
   },
   {
     slug: "life-insurance", icon: "shield", title: "Life Insurance", service: "Life Insurance", short: "Financial protection for your loved ones",
-    heading: ["Care for them,", "whatever happens."], seo: ["Life Insurance & Term Plans in East Delhi", "Understand term insurance, life cover and claims with help from GRINVEST Financial Services in East Delhi and Delhi NCR."],
+    heading: ["Care for them,", "whatever happens."], seo: ["Life Insurance & Term Plans", "Understand term insurance, life cover and claims with help from GRINVEST Financial Services."],
     intro: "Life insurance replaces your income for your family if you are not there. The right cover can pay for daily life, loans and your children’s goals.",
     details: [["How much cover", "We estimate the need from expenses, loans, goals and savings instead of using one fixed rule."], ["Term insurance", "Pure protection: a large cover for a comparatively low premium, usually with no payout if you survive the term."], ["Savings-linked plans", "We explain their costs, lock-ins and benefits, so you can compare them with separate insurance and investment."], ["Claim support", "We help your family understand the documents and steps when they need it most."]],
     benefits: ["Income support for your family", "Loans do not become their burden", "Premiums are usually lower when you are young and healthy", "Help with the claim paperwork"],
@@ -59,7 +59,7 @@ export const services = [
   },
   {
     slug: "health-insurance", icon: "heart", title: "Health Insurance", service: "Health Insurance", short: "Comprehensive health coverage",
-    heading: ["Focus on recovery,", "not on bills."], seo: ["Health Insurance in East Delhi", "Compare individual and family health insurance and understand waiting periods, room rent and claims with GRINVEST Financial Services."],
+    heading: ["Focus on recovery,", "not on bills."], seo: ["Health Insurance for You & Your Family", "Compare individual and family health insurance and understand waiting periods, room rent and claims with GRINVEST Financial Services."],
     intro: "One hospital stay can use up years of savings. Health insurance pays for covered treatment, so your long-term investments stay on track.",
     details: [["Individual or family floater", "Compare a separate cover for each person with one shared cover for the family."], ["Reading the fine print", "We explain waiting periods, room-rent limits, co-payment, sub-limits and exclusions."], ["Top-up plans", "Raise a basic or employer cover at a lower cost with a top-up or super top-up policy."], ["Cashless and reimbursement", "Know which steps to follow at a network hospital and what to do at any other hospital."]],
     benefits: ["Protection against large medical bills", "Cashless treatment at network hospitals, when approved", "Cover that is separate from your job", "Help with comparison and renewal"],
@@ -68,12 +68,48 @@ export const services = [
   },
   {
     slug: "motor-insurance", icon: "car", title: "Motor Insurance", service: "Motor Insurance", short: "Protection for your vehicle and peace of mind",
-    heading: ["Drive with", "peace of mind."], seo: ["Car & Bike Insurance in East Delhi", "Get help with car and two-wheeler insurance, renewals, add-ons and claims from GRINVEST Financial Services, East Delhi."],
+    heading: ["Drive with", "peace of mind."], seo: ["Car & Bike Insurance: New Cover & Renewal", "Get help with car and two-wheeler insurance, renewals, add-ons and claims from GRINVEST Financial Services."],
     intro: "Third-party cover is required by law for vehicles on Indian roads. A comprehensive policy also protects your own vehicle against accidents, theft, fire and natural events.",
     details: [["Third-party or comprehensive", "Understand what the law requires and what it leaves unprotected."], ["Useful add-ons", "Zero depreciation, engine protection, roadside assistance and return to invoice, explained with their limits."], ["Renewal on time", "A lapsed policy can mean an inspection and the loss of your No Claim Bonus."], ["Claims help", "Know what to photograph, whom to inform and which papers to keep after an accident."]],
     benefits: ["Meet the legal requirement", "Protect your car or two-wheeler", "Keep your No Claim Bonus", "Support at the time of a claim"],
     faqs: [["What is IDV?", "Insured Declared Value is the approximate current value of your vehicle. It is usually the most you can receive for a theft or a total loss."], ["What is a No Claim Bonus?", "It is a discount on the own-damage premium for claim-free years. It belongs to you and not to the vehicle, so you can usually move it to a new vehicle."], ["What should I do after an accident?", "First make sure everyone is safe. Inform the insurer soon, take photos and do not begin repairs before the insurer’s inspection. Inform the police if there is an injury, theft or damage to others."]],
     calcs: ["car-loan", "goal-planning"], note: COVER_NOTE,
+  },
+  {
+    slug: "sip-investment", icon: "repeat", title: "SIP Investment", service: "Mutual Funds & SIP", short: "A fixed amount, invested every month",
+    heading: ["A small amount,", "every month."], seo: ["SIP Investment: How to Start a Monthly SIP", "Understand how a SIP works, how to choose an amount and what to check before you start, with support from GRINVEST Financial Services."],
+    intro: "A Systematic Investment Plan (SIP) invests a fixed amount in a mutual fund on a fixed date. It builds a habit, and it buys more units when prices are low and fewer when they are high.",
+    details: [["Find a comfortable amount", "We look at your income, expenses and goals, so that you can keep the SIP running."], ["Regular or step-up SIP", "See how a yearly increase could change the result, and when it makes sense."], ["Set up the payment", "Get help with KYC, the bank mandate and the choice of a date after your salary."], ["Pause, change or stop", "Know what happens to your units, and which exit loads or lock-ins may apply."]],
+    benefits: ["Start with a small monthly amount", "Payments run automatically", "No need to find the perfect day", "Raise, pause or stop it in most open-ended funds"],
+    faqs: [["How much do I need to start a SIP?", "Many funds accept a few hundred rupees a month. The minimum differs from scheme to scheme and is written in its documents."], ["What happens if I miss a SIP payment?", "The units of that month are not bought. The fund house usually charges nothing, but your bank may charge for a failed payment. After several missed payments the SIP can be cancelled."], ["Does a SIP guarantee a profit?", "No. A SIP spreads your purchase cost, but the value still goes up and down with the market. You can lose money, especially over short periods."]],
+    calcs: ["sip", "step-up-sip", "sip-target", "investment-delay"], note: FUND_NOTE, sip: true,
+  },
+  {
+    slug: "goal-planning", icon: "target", title: "Goal-Based Planning", service: "Financial Planning", short: "A plan and a date for every goal",
+    heading: ["Give every goal", "a plan and a date."], seo: ["Goal-Based Financial Planning", "Plan a home, education, a wedding or travel with future costs, time and a monthly amount, with GRINVEST Financial Services."],
+    intro: "Goal-based planning starts with what the money is for. We estimate the future cost of each goal, the time you have and the monthly amount that could get you there.",
+    details: [["List and rank your goals", "We separate what is essential from what would be nice, and put a year next to each goal."], ["Estimate the future cost", "Prices rise. We show what today’s cost could become when you need the money."], ["Match time and risk", "Money for next year is treated differently from money for a goal in 15 years."], ["Review every year", "Life changes, so we compare the progress with the plan and adjust it."]],
+    benefits: ["A clear purpose for every investment", "Realistic amounts instead of guesses", "Less temptation to use money meant for a goal", "One view of all your goals"],
+    faqs: [["How many goals should I plan for?", "Start with two or three that matter most, for example emergency savings, education and retirement. You can add others later."], ["What if the monthly amount is too high?", "You can give the goal more time, reduce its cost, or begin smaller and raise the amount every year."], ["Are the estimates exact?", "No. They depend on assumptions about prices and returns, which can turn out differently. That is why a yearly review is useful."]],
+    calcs: ["goal-planning", "home-purchase", "education-cost", "inflation"], note: FUND_NOTE,
+  },
+  {
+    slug: "business-owner-planning", icon: "briefcase", title: "Business Owner Planning", service: "Corporate Financial Solutions", short: "Keep family money and business risk apart",
+    heading: ["Your business grows.", "So should your family’s safety."], seo: ["Financial Planning for Business Owners", "Personal wealth, protection and retirement planning for business owners and partners, with GRINVEST Financial Services."],
+    intro: "Many owners put everything into the business. We help you to build personal wealth next to it, protect the family against business risk and prepare for the day you step back.",
+    details: [["Personal and business money", "We look at how much stays in the business and how much you build outside it."], ["Protection for the family", "Life and health cover, with attention to loans that you signed for personally."], ["Protection for the firm", "Understand cover for employees and for people the business cannot do without."], ["Retirement and handover", "Owners have no employer pension, so we plan the income for later early on."]],
+    benefits: ["Less dependence on one source of income", "Protection against personal liability for loans", "A retirement plan without an employer", "One contact for family and business questions"],
+    faqs: [["Why should I invest outside my own business?", "If the business has a difficult year, savings outside it can support your family. Spreading your money lowers the dependence on one source."], ["What is keyman insurance?", "It is a life insurance policy that a business takes on a person who is very important to it. The insurer and the tax rules set conditions, so please speak to your tax adviser as well."], ["My income changes every month. Can I still invest regularly?", "Yes. You can choose a small fixed amount and add one-time investments in good months."]],
+    calcs: ["retirement", "human-life-value", "emergency-fund", "financial-independence"], note: `${COVER_NOTE} ${FUND_NOTE}`,
+  },
+  {
+    slug: "employee-wellness", icon: "users", title: "Employee Financial Wellness", service: "Corporate Financial Solutions", short: "Money skills for your team",
+    heading: ["Less money stress,", "more focus at work."], seo: ["Employee Financial Wellness Programs", "Financial awareness sessions for employees on budgeting, SIP, insurance, tax basics and retirement, by GRINVEST Financial Services."],
+    intro: "Worries about money follow people to work. Our sessions explain budgeting, saving, investing, insurance and retirement in simple English or Hindi, without selling products in the session.",
+    details: [["Awareness sessions", "Short talks on budgeting, emergency savings, loans and the first investment."], ["Investment and SIP basics", "How mutual funds work, what risk means and which questions to ask."], ["Insurance and benefits", "What the company cover includes, and what families should check for themselves."], ["Retirement awareness", "Why starting early matters, with examples and calculators."]],
+    benefits: ["Sessions at your office or online", "Topics that fit your team", "Simple English or Hindi", "Time for general questions"],
+    faqs: [["How long is a session?", "Usually 45 to 60 minutes, including questions. We agree on the length and topics with you."], ["Will you sell products to our employees?", "The sessions are for education. Employees who want personal help can contact us separately."], ["What do we need to prepare?", "A room or an online meeting link, and a contact person. It helps us to know the size of the group and the topics that matter most."]],
+    calcs: ["emergency-fund", "sip", "retirement", "inflation"], note: FUND_NOTE,
   },
 ];
 

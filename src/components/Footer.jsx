@@ -7,8 +7,8 @@ import { getContent, getSite } from "@/lib/server/settings";
 import { riskLine } from "@/lib/site";
 
 const cols = [
-  ["links", [["Home", "/"], ["About Us", "/about"], ["Services", "/services"], ["Our Process", "/our-process"], ["Reviews", "/reviews"]]],
-  ["solutions", [["Mutual Fund NAV", "/mutual-funds"], ["Calculators", "/calculators"], ["Corporate Solutions", "/corporate-solutions"], ["Blog", "/blog"], ["FAQ", "/faq"]]],
+  ["links", [["Home", "/"], ["About Us", "/about"], ["Services", "/services"], ["Our Process", "/our-process"], ["Join Our Team", "/join-our-team"], ["Client Testimonials", "/reviews"], ["Newsletter", "/newsletter"]]],
+  ["solutions", [["Mutual Fund NAV", "/mutual-funds"], ["Calculators", "/calculators"], ["Financial Tools", "/tools"], ["Financial Health Check", "/financial-health-check"], ["Planning Report", "/financial-plan"], ["Service Centre", "/service-centre"], ["Book a Free Consultation", "/book"], ["Corporate Solutions", "/corporate-solutions"], ["Blog", "/blog"], ["Learning Centre", "/learning-centre"], ["Video Gallery", "/videos"], ["FAQ", "/faq"]]],
 ];
 const legal = [["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms"], ["Investment Risk Disclaimer", "/risk-disclaimer"], ["Grievance Redressal", "/grievance-redressal"], ["AI Usage Policy", "/ai-usage-policy"]];
 const social = { facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", linkedin: "LinkedIn", x: "X" };
@@ -32,8 +32,8 @@ export default async function Footer() {
           <ul>
             <li><Link className={row} href="/contact"><Send className="size-3.5" />Get in Touch</Link></li>
             <li><a className={row} href={`mailto:${site.email}`}><Mail className="size-3.5" />{site.email}</a></li>
-            <li><a className={row} href={site.callHref}><Phone className="size-3.5 fill-navy" />{site.labels.call}</a></li>
-            <li><a className={row} href={site.whatsappHref} target="_blank" rel="noopener noreferrer"><BrandIcon name="whatsapp" className="size-3.5 text-[#1fae4b]" />WhatsApp</a></li>
+            <li><a className={row} href={site.callHref}><Phone className="size-3.5 fill-navy" />{site.phone || site.labels.call}</a></li>
+            <li><a className={row} href={site.whatsappHref} target="_blank" rel="noopener noreferrer"><BrandIcon name="whatsapp" className="size-3.5 text-[#1fae4b]" />{site.whatsapp ? `WhatsApp ${site.whatsapp.replace("+91 ", "")}` : "WhatsApp"}</a></li>
           </ul>
         </div>
         <div className="max-sm:col-span-2">

@@ -4,16 +4,21 @@ import { site } from "./site";
 export const settingGroups = [
   ["Contact details", [
     ["email", "Email", "email"], ["phone", "Phone for the Call buttons", "phone", "With country code, e.g. +919876543210. Leave empty to use email."],
-    ["whatsapp", "WhatsApp number", "phone", "With country code, e.g. +919876543210. Leave empty to use email."], ["location", "Location", "text"], ["address", "Office address (optional)", "area", "Shown on the Contact page only when filled in."],
+    ["whatsapp", "WhatsApp number", "phone", "With country code, e.g. +919876543210. Leave empty to use email."],
+    ["phone2", "Second phone number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["whatsapp2", "Second WhatsApp number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["location", "Location (optional)", "text", "Shown at the top of every page and on the name card only when filled in."], ["address", "Office address (optional)", "area", "Shown on the Contact page only when filled in."],
   ]],
   ["Social media", [["facebook", "Facebook link", "url"], ["instagram", "Instagram link", "url"], ["youtube", "YouTube link", "url"], ["linkedin", "LinkedIn link", "url"], ["x", "X link", "url"]]],
   ["Home page", [
     ["clients", "Happy clients", "number", "Use a genuine figure that you can support."], ["experience", "Years of experience", "number"],
-    ["featured", "Example funds (scheme codes)", "codes", "Three AMFI scheme codes with commas. The first one is shown as the chart."], ["samples", "Show the sample testimonials", "switch", "Turn off before launch. Approved genuine reviews always show."],
+    ["featured", "Example funds (scheme codes)", "codes", "Three AMFI scheme codes with commas. The first one is shown as the chart."],
   ]],
   ["Compliance", [
     ["arn", "ARN number", "text", "Shown in the footer when filled in, e.g. ARN-000000."], ["officer", "Grievance contact name", "text"],
     ["portfolio", "Show the Portfolio Management page", "switch", "Turn on only after GRINVEST confirms it is authorised for this service."],
+  ]],
+  ["Newsletter and videos", [
+    ["newsLimit", "Newsletter emails per day", "number", "Stay well below the daily limit of your email service, because enquiries, appointments and codes use the same limit. The rest is sent on the next day."],
+    ["channel", "YouTube channel ID", "channel", "Starts with UC. In YouTube Studio: Settings, Channel, Advanced settings."], ["latest", "Show the newest videos of the channel by themselves", "switch"],
   ]],
   ["Google", [["ga", "Google Analytics 4 ID", "ga", "e.g. G-XXXXXXXXXX. It loads only after a visitor accepts."], ["gsc", "Search Console verification code", "text", "Only the content value of the HTML tag."]]],
 ];
@@ -23,10 +28,11 @@ export const aiSettings = [
 ];
 
 export const defaults = {
-  email: site.email, phone: site.phone, whatsapp: site.whatsapp, location: site.location, address: "",
+  email: site.email, phone: site.phone, whatsapp: site.whatsapp, phone2: "", whatsapp2: "", location: site.location, address: "",
   facebook: "", instagram: site.social.instagram, youtube: site.social.youtube, linkedin: "", x: "",
-  clients: 500, experience: 8, featured: "100822,101525,101349", samples: true,
-  arn: "", officer: "", portfolio: false, ga: "", gsc: "",
+  clients: 500, experience: 15, featured: "100822,101525,101349",
+  arn: "ARN-159547", officer: "", portfolio: false, ga: "", gsc: "",
+  newsLimit: 200, channel: "UCxj0aNGR63IG2Dy67ODumsg", latest: true,
   aiOn: true, aiMessages: 300, aiPerChat: 20, aiBudget: 3,
   aiWelcome: "Hello! Welcome to GRINVEST Financial Services. I am your AI Financial Assistant. Would you like to know about mutual funds, SIP, insurance, retirement planning, loan calculators or financial planning? I am here to help.",
   aiWelcomeHi: "नमस्ते! GRINVEST Financial Services में आपका स्वागत है। मैं आपका AI फ़ाइनेंशियल असिस्टेंट हूं। क्या आपको म्यूचुअल फंड, SIP, इंश्योरेंस, रिटायरमेंट प्लानिंग, लोन कैलकुलेटर या फ़ाइनेंशियल प्लानिंग के बारे में जानकारी चाहिए? मैं आपकी मदद के लिए यहां हूं।",
@@ -35,15 +41,19 @@ export const defaults = {
 // The first welcome message mixed two languages. Where it is still saved, the English one takes its place.
 const oldWelcome = "Namaste! Welcome to GRINVEST Financial Services. Main aapka AI Financial Assistant hoon. Aapko Mutual Funds, SIP, Insurance, Retirement Planning, Loan Calculators ya Financial Planning ke baare mein jaankari chahiye? Main aapki help kar sakta hoon.";
 
+// Values that GRINVEST has replaced. Where they are still saved, the present starting value takes their place.
+// When an owner saves one of them again on purpose, a "keep-" row next to it says so.
+export const replaced = { phone: "+919873599067", whatsapp: "+919873599067", experience: "8", location: "East Delhi, Delhi NCR", arn: "" };
+
 /** The settings from the rows of the settings table. Missing ones have their starting value. */
 export function readSettings(rows) {
   const all = Object.fromEntries(rows.map((r) => [r.key, r.value])), s = { ...defaults };
-  for (const [k, v] of Object.entries(defaults)) if (k in all) s[k] = typeof v === "boolean" ? all[k] === "1" : typeof v === "number" ? Number(all[k]) : all[k];
+  for (const [k, v] of Object.entries(defaults)) if (k in all && (all[k] !== replaced[k] || all[`keep-${k}`])) s[k] = typeof v === "boolean" ? all[k] === "1" : typeof v === "number" ? Number(all[k]) : all[k];
   if (s.aiWelcome === oldWelcome) s.aiWelcome = defaults.aiWelcome;
   return s;
 }
 
-const ranges = { clients: [1, 1_000_000], experience: [1, 100], aiMessages: [0, 100_000], aiPerChat: [1, 100], aiBudget: [0, 1000] };
+const ranges = { newsLimit: [1, 100_000], clients: [1, 1_000_000], experience: [1, 100], aiMessages: [0, 100_000], aiPerChat: [1, 100], aiBudget: [0, 1000] };
 const hosts = { facebook: /(^|\.)(facebook\.com|fb\.com)$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, linkedin: /(^|\.)linkedin\.com$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
 
 /** Returns { value } ready to store, or { error }. */
@@ -61,6 +71,7 @@ export function checkSetting(key, type, raw) {
   if (!v) return { value: "" };
   if (type === "phone") { const p = v.replace(/[\s()-]/g, ""); return /^\+[1-9]\d{8,14}$/.test(p) ? { value: p } : bad("Start with + and the country code, e.g. +919876543210."); }
   if (type === "url") { try { const u = new URL(v); if (u.protocol === "https:" && hosts[key].test(u.hostname)) return { value: u.href }; } catch {} return bad("Please paste the full https:// link of this account."); }
+  if (type === "channel") return /^UC[\w-]{22}$/.test(v) ? { value: v } : bad("The channel ID starts with UC and has 24 characters.");
   if (type === "ga") return /^G-[A-Z0-9]{6,14}$/.test(v) ? { value: v } : bad("The ID looks like G-XXXXXXXXXX.");
   if (type === "codes") { const c = v.split(/[\s,]+/).filter(Boolean); return c.length === 3 && c.every((x) => /^\d{5,7}$/.test(x)) ? { value: c.join(",") } : bad("Enter three scheme codes with commas."); }
   return { value: v };

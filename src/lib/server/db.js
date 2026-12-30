@@ -49,11 +49,17 @@ export async function tooMany(key, max, windowMs) {
 
 export const audit = (who, action, detail = "") => query("INSERT INTO audit (at,who,action,detail) VALUES (?,?,?,?)", [new Date().toISOString(), who, action, String(detail).slice(0, 300)]);
 
-/** Deletes old chats, sessions and log entries, at most once an hour. Enquiries stay until an owner deletes them. */
+/** Deletes old chats, sessions, unfinished service forms and log entries, at most once an hour. Enquiries and requests stay until an owner deletes them. */
 export async function cleanUp() {
   if (Date.now() - (state.cleaned || 0) < 3_600_000) return;
   state.cleaned = Date.now();
   await query("DELETE FROM chats WHERE seen < ?", [Date.now() - 86_400_000]);
   await query("DELETE FROM sessions WHERE created < ?", [Date.now() - 86_400_000]);
+  const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString();
+  await query("DELETE FROM service_access WHERE created < ?", [Date.now() - 86_400_000]);
+  await query("DELETE FROM service_drafts WHERE at < ?", [ago(14)]);
+  await query("DELETE FROM subscribers WHERE status = 'pending' AND at < ?", [ago(7)]); // never confirmed
+  // Files of a form that was never sent go after 14 days, files of a closed request after 30 days.
+  await query("DELETE FROM service_files WHERE (ref = '' AND at < ?) OR ref IN (SELECT ref FROM service_requests WHERE closed <> '' AND closed < ?)", [ago(14), ago(30)]);
   await query("DELETE FROM audit WHERE at < ?", [new Date(Date.now() - 365 * 86_400_000).toISOString()]);
 }

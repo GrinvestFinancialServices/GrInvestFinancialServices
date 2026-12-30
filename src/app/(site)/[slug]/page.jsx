@@ -45,7 +45,7 @@ function Service({ s }) {
             <ul className="mt-4 space-y-3 text-[1.01rem] font-medium">{s.benefits.map((b) => <li key={b} className="flex gap-3"><CircleCheck className="mt-0.5 size-5 shrink-0 fill-[#168a3a] text-white" />{b}</li>)}</ul>
           </div>
         }>
-        {s.sip && <SipButton />}<ContactButtons light={look.tone === "navy"} />
+        {s.sip && <SipButton />}<ContactButtons light={look.tone === "navy"} about={s.slug} />
       </PageHero>
 
       {c.details.on && <section className={`${wrap} ${gap} relative isolate`}>
@@ -77,9 +77,9 @@ function Service({ s }) {
 
       {c.faqs.on && <FaqSection items={c.faqs.items.map((x) => [x.q, x.a])} title={c.faqs.title} accent={c.faqs.accent} />}
 
-      <EnquirySection service={s.service} {...c.enquiry} />
+      <EnquirySection service={s.service} about={s.slug} {...c.enquiry} />
       <div className={`${wrap} pt-8 pb-14 xl:pb-24`}><Note>{c.note.text}</Note></div>
-      <JsonLd data={{ "@type": "Service", name: s.title, description: s.intro, url: `${brand.url}/${s.slug}`, areaServed: "Delhi NCR", provider: { "@type": "FinancialService", name: brand.name, url: brand.url } }} />
+      <JsonLd data={{ "@type": "Service", name: s.title, description: s.intro, url: `${brand.url}/${s.slug}`, areaServed: "India", provider: { "@type": "Organization", name: brand.name, url: brand.url } }} />
     </main>
   );
 }

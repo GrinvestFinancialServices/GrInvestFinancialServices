@@ -54,6 +54,7 @@ export default function ReviewForm() {
         {errors.rating && <p id="rating-error" className="mt-1 text-[0.88rem] font-semibold text-[#b02a20]">{errors.rating}</p>}
       </fieldset>
       <Field name="name" label="Your name" error={errors.name}>{(p) => <input {...p} type="text" autoComplete="name" maxLength={reviewLimits.name} required />}</Field>
+      <Field name="role" label="Your work or designation" optional error={errors.role}>{(p) => <input {...p} type="text" autoComplete="organization-title" maxLength={reviewLimits.role} placeholder="e.g. Teacher, Delhi" />}</Field>
       <Field name="topic" label="Service" optional error={errors.topic}>{(p) => <><select {...p} defaultValue="" className={`${p.className} cursor-pointer appearance-none pr-11`}><option value="">Please choose</option>{topics.map((t) => <option key={t}>{t}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-gold" /></>}</Field>
       <div className="sm:col-span-2"><Field name="text" label="Your experience" error={errors.text}>{(p) => <textarea {...p} rows={5} maxLength={reviewLimits.text} required placeholder="What went well? What could be better?" />}</Field></div>
       <div className="sm:col-span-2"><Field name="photo" label="Your photo" optional error={errors.photo}>{(p) => <input {...p} type="file" accept="image/jpeg,image/png,image/webp" />}</Field><p className="mt-1.5 text-[0.88rem] font-medium">JPG, PNG or WebP, up to 3 MB.</p></div>

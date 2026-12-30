@@ -19,18 +19,19 @@ export default function Header() {
 
   return (
     <>
+      {site.notice?.text && <p className="bg-linear-to-r from-[#fbe3a8] via-[#f3c969] to-[#fbe3a8] px-4 py-2.5 text-center text-[0.97rem] font-bold text-navy">{site.notice.text}{site.notice.link && <> <a href={site.notice.link} className="ml-1 whitespace-nowrap underline underline-offset-4 hover:no-underline">{site.notice.button || "Read more"}</a></>}</p>}
       <div className="border-b border-[#ececf6] bg-[#fbfafe]">
         <div className="mx-auto flex min-h-[2.75rem] max-w-[90rem] items-center justify-between gap-4 px-4 text-[0.91rem] font-semibold text-navy xl:pr-[3rem] xl:pl-[6.6rem]">
           <div className="flex min-w-0 items-center gap-5">
             <a href={`mailto:${site.email}`} className="flex min-w-0 items-center gap-2 py-2 hover:text-gold">
               <Mail className="size-4 shrink-0 text-gold" /> <span className="truncate">{site.email}</span>
             </a>
-            <span className="hidden h-3.5 w-px bg-navy/60 md:block" />
-            <span className="hidden items-center gap-2 md:flex"><MapPin className="size-4 text-gold" /> {site.location}</span>
+            {site.location && <><span className="hidden h-3.5 w-px bg-navy/60 md:block" />
+            <span className="hidden items-center gap-2 md:flex"><MapPin className="size-4 text-gold" /> {site.location}</span></>}
           </div>
           <div className="flex items-center gap-4 sm:gap-6">
-            <a href={site.callHref} className="flex items-center gap-2 py-2 hover:text-gold" aria-label="Call now">
-              <Phone className="size-4 fill-navy" /> <span className="hidden sm:inline">{site.labels.call}</span>
+            <a href={site.callHref} className="flex items-center gap-2 py-2 hover:text-gold" aria-label={`Call ${site.phone || "us"}`}>
+              <Phone className="size-4 fill-navy" /> <span className="whitespace-nowrap max-[24rem]:hidden">{site.phone || site.labels.call}</span>
             </a>
             <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 py-2 hover:text-gold" aria-label="WhatsApp">
               <BrandIcon name="whatsapp" className="size-[1.15rem] text-[#1fae4b]" /> <span className="hidden sm:inline">WhatsApp</span>

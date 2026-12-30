@@ -1,7 +1,7 @@
 // Starting content, copied into the database once. After that, edit it in the admin panel.
 export const seedFaqs = [
   ["What does GRINVEST Financial Services do?", "We help individuals, families and organisations with mutual funds and SIP, financial and retirement planning, life, health and motor insurance, and corporate financial solutions."],
-  ["Where is GRINVEST located?", "We are based in East Delhi and serve clients across Delhi NCR. You can also contact us online."],
+  ["How can I reach GRINVEST?", "We work online and by phone. Fill in the contact form, and our team will get in touch with you. You can also call or send a WhatsApp message."],
   ["How do I start a SIP?", "Tap the “Start Your SIP” button or scan the QR code on our home page. It opens the GRINVEST page on AssetPlus. You need to complete KYC before your first investment. Our team can help you with the steps."],
   ["Are returns from mutual funds guaranteed?", "No. Mutual fund returns depend on the market, and you can lose money. Our calculators show estimates only."],
   ["What is the minimum amount to start a SIP?", "It depends on the scheme. Many schemes accept small monthly amounts. Please check the scheme document or ask us."],
@@ -9,7 +9,7 @@ export const seedFaqs = [
   ["How current are the NAVs on this website?", "Fund houses publish a NAV once for each business day. We update from AMFI’s public file every hour and show the NAV date next to each value."],
   ["Is the AI assistant a financial adviser?", "No. It is a computer program that shares general information. For anything important or personal, please speak with our team."],
   ["How do you protect my information?", "Enquiries are encrypted, and only authorised people can open them. We never ask for your PAN, Aadhaar, bank details or OTP on this website. Please see our Privacy Policy."],
-  ["How do I book a consultation?", "Fill in the contact form with your name, mobile number and the service you need. Our team will get in touch with you."],
+  ["How do I book a consultation?", "The consultation is free. Fill in the contact form with your name, mobile number and the service you need. Our team will get in touch with you."],
 ];
 
 export const seedPosts = [

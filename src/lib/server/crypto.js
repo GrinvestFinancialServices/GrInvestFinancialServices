@@ -14,16 +14,21 @@ export function seal(text, purpose) {
   const body = Buffer.concat([c.update(text, "utf8"), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64");
 }
-export function open(sealed, purpose) {
+/** The same as open(), but for files: seal() also takes a Buffer. */
+export function openBytes(sealed, purpose) {
   const b = Buffer.from(sealed, "base64"), d = crypto.createDecipheriv("aes-256-gcm", key(purpose), b.subarray(0, 12), { authTagLength: 16 });
   d.setAuthTag(b.subarray(12, 28));
-  return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8");
+  return Buffer.concat([d.update(b.subarray(28)), d.final()]);
 }
+export const open = (sealed, purpose) => openBytes(sealed, purpose).toString("utf8");
 
 export const token = () => crypto.randomBytes(32).toString("base64url");
 export const sha = (v) => crypto.createHash("sha256").update(v).digest("hex");
 /** One-way label for an IP address, so raw addresses are never stored. */
 export const label = (v) => (configured() ? crypto.createHmac("sha256", key("label")).update(String(v)).digest("hex").slice(0, 32) : sha(String(v)).slice(0, 32));
+
+/** Compares two texts without showing by time how much of them is the same. */
+export const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(String(a)).digest(), crypto.createHash("sha256").update(String(b)).digest());
 
 const COST = { N: 32768, r: 8, p: 1, maxmem: 96 * 1024 * 1024 };
 const scrypt = (pass, salt) => new Promise((ok, no) => crypto.scrypt(pass.normalize("NFKC"), salt, 64, COST, (e, k) => (e ? no(e) : ok(k))));

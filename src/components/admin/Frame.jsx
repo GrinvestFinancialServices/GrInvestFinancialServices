@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpen, Bot, BriefcaseBusiness, ChevronDown, ExternalLink, FileClock, Inbox, LayoutDashboard, LayoutTemplate, LibraryBig, LogOut, Menu, MessageCircleQuestionMark, SlidersHorizontal, Star, UserRound, UsersRound, X } from "lucide-react";
+import { Activity, BookOpen, Mails, SquarePlay, CalendarDays, Bot, BriefcaseBusiness, ChevronDown, ClipboardList, ExternalLink, FileClock, Inbox, LayoutDashboard, LayoutTemplate, LibraryBig, LogOut, Menu, MessageCircleQuestionMark, SlidersHorizontal, Star, UserRound, UsersRound, X } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { icons } from "@/components/icons";
 
 // The last value marks pages that only the owner can open.
 const groups = [
-  ["Overview", [["/admin", "Dashboard", LayoutDashboard], ["/admin/enquiries", "Enquiries", Inbox, 1]]],
-  ["Add and Manage", [["/admin/services", "Services", BriefcaseBusiness], ["/admin/reviews", "Reviews", Star], ["/admin/posts", "Blog", BookOpen], ["/admin/faqs", "FAQs", MessageCircleQuestionMark]]],
+  ["Overview", [["/admin", "Dashboard", LayoutDashboard], ["/admin/enquiries", "Enquiries", Inbox, 1], ["/admin/appointments", "Appointments", CalendarDays, 1], ["/admin/service-requests", "Service Requests", ClipboardList, 1], ["/admin/analytics", "Analytics", Activity, 1]]],
+  ["Add and Manage", [["/admin/services", "Services", BriefcaseBusiness], ["/admin/reviews", "Testimonials", Star], ["/admin/videos", "Videos", SquarePlay], ["/admin/posts", "Blog", BookOpen], ["/admin/newsletter", "Newsletter", Mails, 1], ["/admin/faqs", "FAQs", MessageCircleQuestionMark]]],
   ["Website", [["/admin/settings", "Website Settings", SlidersHorizontal, 1]]],
   ["AI", [["/admin/ai", "AI Assistant", Bot, 1], ["/admin/knowledge", "Knowledge", LibraryBig, 1]]],
   ["Security", [["/admin/team", "Team", UsersRound, 1], ["/admin/audit", "Activity Log", FileClock, 1], ["/admin/account", "My Account", UserRound]]],

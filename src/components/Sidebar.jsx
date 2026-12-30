@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Building2, CalendarDays, Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp, House, Layers, MessageCircle, Phone, UsersRound, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, Building2, CalendarDays, Calculator, ChartNoAxesCombined, ChevronDown, CircleHelp, House, Layers, MessageCircle, Phone, UsersRound, X } from "lucide-react";
 import Logo from "./Logo";
 import BrandIcon from "./BrandIcons";
 import SipButton from "./SipButton";
 import { useSite } from "./SiteProvider";
 import { bookHref, navFor } from "@/lib/site";
 
-const icons = { "/": House, "/about": UsersRound, "/services": Layers, "/mutual-funds-sip": ChartNoAxesCombined, "/mutual-funds": ChartNoAxesCombined, "/calculators": Calculator, "/corporate-solutions": Building2, "/blog": BookOpen, "/faq": CircleHelp, "/contact": MessageCircle };
+const icons = { "/": House, "/about": UsersRound, "/services": Layers, "/mutual-funds-sip": ChartNoAxesCombined, "/mutual-funds": ChartNoAxesCombined, "/calculators": Calculator, "/corporate-solutions": Building2, "/join-our-team": BriefcaseBusiness, "/blog": BookOpen, "/faq": CircleHelp, "/contact": MessageCircle };
 
 /** Menu for phones and tablets: slides in from the right. A modal dialog keeps the focus inside and closes with Escape. */
 export default function Sidebar({ open, onClose, isActive, path }) {

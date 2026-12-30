@@ -4,8 +4,10 @@ import { query } from "./db";
 import { site, withLinks } from "@/lib/site";
 import { defaults, readSettings } from "@/lib/settings";
 import { changes, fill } from "@/lib/content/check";
-import { findPage, originals, ownService } from "@/lib/content/pages";
+import { oldTitles } from "@/lib/seo";
+import { completeOrder, findPage, oldTexts, originals, ownService, policyLines } from "@/lib/content/pages";
 import { portfolio, services } from "@/lib/content/services";
+import { withoutPlace } from "@/lib/content/place";
 
 /** Defaults from the code are used only when the database does not answer. */
 export const getSettings = cache(async () => {
@@ -16,8 +18,16 @@ export const getSettings = cache(async () => {
 const savedPages = cache(async () => {
   const all = {};
   try {
-    for (const r of await query("SELECT page,part,value FROM pages")) try { (all[r.page] ??= {})[r.part] = JSON.parse(r.value); } catch (e) { console.error("Page text is not readable.", r.page, r.part, e.message); }
+    for (const r of await query("SELECT page,part,value FROM pages")) try { (all[r.page] ??= {})[r.part] = withoutPlace(JSON.parse(r.value)); } catch (e) { console.error("Page text is not readable.", r.page, r.part, e.message); }
   } catch (e) { console.error("Pages: using the original texts.", e.message); }
+  for (const [page, parts] of Object.entries(oldTexts)) for (const [part, texts] of Object.entries(parts)) for (const [k, old] of Object.entries(texts)) if (all[page]?.[part]?.[k] === old) delete all[page][part][k];
+  for (const [page, old] of Object.entries(oldTitles)) if (all[page]?.seo?.title === old) delete all[page].seo.title;
+  const order = all.home?.layout?.order, policy = all["privacy-policy"]?.page;
+  if (Array.isArray(order)) all.home.layout.order = completeOrder(order, findPage("home").sections.find((x) => x.id === "layout").fields[0].def);
+  // The fourth role is newer than the saved list. The admin panel keeps the number of roles, so only an old list is shorter.
+  const roles = all["join-our-team"]?.roles;
+  if (Array.isArray(roles?.items)) roles.items = [...roles.items, ...findPage("join-our-team").sections.find((x) => x.id === "roles").fields.find((f) => f.key === "items").def.slice(roles.items.length)];
+  if (typeof policy?.body === "string") for (const [old, now] of policyLines) if (!policy.body.includes(now)) policy.body = policy.body.replace(old, () => now);
   return all;
 });
 /** All services in their order: { slug, live, own }. The ones that were added in the admin panel (own) also hold their first texts. */
@@ -38,7 +48,9 @@ export async function changedSections(page) {
   return page.sections.filter((x) => { const first = originals(x, s), now = Object.entries(own[x.id] || {}).filter(([k]) => k in first); return Object.keys(changes(Object.fromEntries(now), first)).length; }).map((x) => x.id);
 }
 /** The same, ready to show: contact details are filled in. */
-export const getContent = cache(async (slug) => fill(await getRaw(slug), await getSettings()));
+// Policy texts that were saved in the database before the change of the provider still have the old name.
+const provider = (v) => JSON.parse(JSON.stringify(v).replaceAll("our AI provider, Anthropic,", "our AI provider, Groq,"));
+export const getContent = cache(async (slug) => { const all = fill(await getRaw(slug), await getSettings()); return ["privacy-policy", "ai-usage-policy"].includes(slug) ? provider(all) : all; });
 
 /** Title, description and address for search engines. */
 export async function metaFor(slug) {
@@ -61,10 +73,10 @@ export async function getService(slug) {
   return s?.live ? s : null;
 }
 /** What the forms offer besides the fixed choices: names of added services, without the hidden ones. */
-export const getOffer = cache(async () => { const all = await getAllServices(); return { added: all.filter((s) => s.own && s.live).map((s) => s.service), hidden: all.filter((s) => !s.own && !s.live).map((s) => s.service) }; });
+export const getOffer = cache(async () => { const all = await getAllServices(); return { added: all.filter((s) => s.own && s.live).map((s) => s.service), hidden: all.filter((s) => !s.own && !s.live && !all.some((x) => x.live && x.service === s.service)).map((s) => s.service) }; });
 
 /** Only what visitors may see. This is sent to the browser. */
 export const getSite = cache(async () => {
   const [c, list, offer] = await Promise.all([getContent("shared"), getServices(), getOffer()]);
-  return { ...withLinks(await getSettings()), name: site.name, menu: c.menu, offer, services: list.map((x) => [x.title, `/${x.slug}`]), labels: c.buttons, sipUrl: c.sip.link };
+  return { ...withLinks(await getSettings()), name: site.name, website: site.website, menu: c.menu, notice: c.notice, offer, services: list.map((x) => [x.title, `/${x.slug}`]), labels: c.buttons, sipUrl: c.sip.link };
 });

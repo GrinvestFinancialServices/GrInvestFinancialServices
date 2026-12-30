@@ -7,6 +7,7 @@ import { Empty, Stats, Tabs, Title } from "@/components/admin/Parts";
 import { requireUser } from "@/lib/server/auth";
 import { query } from "@/lib/server/db";
 import { deleteKnowledgeAction, saveKnowledgeAction, toggleKnowledgeAction } from "../../actions";
+import { withoutPlace } from "@/lib/content/place";
 
 export const metadata = { title: "Knowledge" };
 const Fields = ({ k }) => (
@@ -22,7 +23,7 @@ const words = { kind: "entry", head: "Title and text", on: "Used by the assistan
 
 export default async function KnowledgePage({ searchParams }) {
   await requireUser("owner");
-  const all = (await query("SELECT * FROM knowledge ORDER BY id")).map((k, i) => ({ ...k, at: i + 1 })), live = all.filter((k) => k.live), used = live.reduce((n, k) => n + k.body.length, 0);
+  const all = (await query("SELECT * FROM knowledge ORDER BY id")).map((k, i) => ({ ...k, body: withoutPlace(k.body), at: i + 1 })), live = all.filter((k) => k.live), used = live.reduce((n, k) => n + k.body.length, 0);
   const lists = { all, live, off: all.filter((k) => !k.live) }, want = (await searchParams).show, tab = Object.hasOwn(lists, want) ? want : "all", list = lists[tab];
   return (<>
     <Title icon={LibraryBig} text="Facts that the AI assistant may tell visitors, for example office hours or which insurers you work with. Do not add client data, passwords or internal notes: any visitor can ask for this text." action={<Popup label={<><Plus className="size-4" /> Add Knowledge</>} title="Add knowledge"><ActionForm action={saveKnowledgeAction} submit="Add" clear><Fields /></ActionForm></Popup>}>Knowledge for the AI assistant</Title>

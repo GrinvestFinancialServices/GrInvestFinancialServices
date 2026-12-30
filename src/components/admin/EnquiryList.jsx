@@ -13,7 +13,7 @@ const wa = (m) => { const d = m.replace(/\D/g, ""); return `https://wa.me/${d.le
 const nameOf = (r) => r.data?.name || "Cannot be opened";
 const Mark = ({ r }) => <Badge look={looks[r.status]}>{enquiryMarks[r.status]}</Badge>;
 const Face = ({ r, className = "size-11 text-[1.1rem]" }) => <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-linear-to-br from-navy to-[#2c3a8c] font-extrabold text-gold-2 ${className}`}>{nameOf(r)[0].toUpperCase()}</span>;
-const Kind = ({ r }) => <>{r.data?.kind === "corporate" && <Badge look="warn">Corporate</Badge>}{r.source !== "website" && <Badge look="published">{r.source}</Badge>}</>;
+const Kind = ({ r }) => <>{r.data?.kind === "corporate" && <Badge look="warn">Corporate</Badge>}{r.data?.kind === "career" && <Badge look="approved">Team</Badge>}{r.source !== "website" && <Badge look="published">{r.source}</Badge>}</>;
 const View = ({ r, open }) => <button type="button" onClick={() => open(r.id)} aria-label={`View enquiry from ${nameOf(r)}`} className="btn btn-navy !min-h-10 !px-4"><Eye className="size-4 text-gold-2" /> View</button>;
 
 /** Table or grid of enquiries. Until the owner chooses, phones show the grid and laptops the table. */
@@ -31,7 +31,7 @@ export default function EnquiryList({ items, mark, remove, children }) {
           <thead className="bg-navy text-[0.95rem] text-white"><tr>{["Name", "Service", "Message", "Received", "Status", ""].map((h) => <th key={h} scope="col" className={`px-4 py-3.5 font-bold first:pl-6 last:pr-6 ${h === "Message" ? "hidden 2xl:table-cell" : ""}`}>{h || <span className="sr-only">Open</span>}</th>)}</tr></thead>
           <tbody className="divide-y divide-[#ececf6]">{items.map((r) => (
             <tr key={r.id} className={`transition hover:bg-[#fffaf0] ${r.status === "new" ? "bg-[#fffdf7]" : ""}`}>
-              <td className="py-3.5 pr-4 pl-6"><span className="flex items-center gap-3"><Face r={r} /><span className="min-w-0"><b className="block break-words text-navy">{nameOf(r)}</b><span className="font-medium">{r.data?.mobile}</span></span></span></td>
+              <td className="py-3.5 pr-4 pl-6"><span className="flex items-center gap-3"><Face r={r} /><span className="min-w-0"><b className="block break-words text-navy">{nameOf(r)}</b><span className="font-medium">{r.data?.mobile}</span><span className="block text-[0.86rem] font-medium">{r.ref}</span></span></span></td>
               <td className="px-4 py-3.5 font-semibold"><span className="flex flex-wrap items-center gap-2">{r.service}<Kind r={r} /></span></td>
               <td className="hidden px-4 py-3.5 font-medium 2xl:table-cell"><span className="line-clamp-2 max-w-[20rem] break-words">{r.data?.message || "No message"}</span></td>
               <td className="px-4 py-3.5 font-medium">{when(r.at)}</td>
@@ -44,7 +44,7 @@ export default function EnquiryList({ items, mark, remove, children }) {
     {items.length > 0 && view !== "table" && (
       <ul className={`grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3 ${view ? "" : "lg:hidden"}`}>{items.map((r) => (
         <li key={r.id} className="flex flex-col rounded-2xl border border-[#e4e3f0] bg-white p-5 shadow-card">
-          <div className="flex items-start gap-3"><Face r={r} /><div className="min-w-0 flex-1"><h2 className="text-[1.15rem] leading-snug font-extrabold break-words text-navy">{nameOf(r)}</h2><p className="text-[0.95rem] font-medium">{when(r.at)}</p></div><Mark r={r} /></div>
+          <div className="flex items-start gap-3"><Face r={r} /><div className="min-w-0 flex-1"><h2 className="text-[1.15rem] leading-snug font-extrabold break-words text-navy">{nameOf(r)}</h2><p className="text-[0.95rem] font-medium">{when(r.at)}</p><p className="text-[0.86rem] font-medium">{r.ref}</p></div><Mark r={r} /></div>
           <div className="mt-3 flex flex-wrap gap-2"><Badge look="draft">{r.service}</Badge><Kind r={r} /></div>
           <p className="mt-3 mb-4 line-clamp-2 font-medium break-words">{r.data?.message || "No message"}</p>
           <div className="mt-auto flex items-center gap-2 border-t border-[#ececf6] pt-4">
@@ -65,7 +65,7 @@ function Details({ r, close, mark, remove }) {
     f.set("id", r.id); f.set("status", status); setProblem("");
     try { const a = await mark(null, f); if (!a?.ok) setProblem(a?.message || "This was not saved."); } catch { setProblem("This was not saved. Please check your internet and try again."); }
   });
-  const facts = [["Mobile", r.data?.mobile], ["Email", r.data?.email || "Not given"], ["Service", r.service], ["Received", when(r.at)], ...(r.data?.company ? [["Company", r.data.company], ["Employees", r.data.employees]] : [])];
+  const facts = [["Lead ID", r.ref], ["Mobile", r.data?.mobile], ["Email", r.data?.email || "Not given"], ["Service", r.service], ["Received", when(r.at)], ...(r.data?.company ? [["Company", r.data.company], ["Employees", r.data.employees]] : []), ...(r.data?.kind === "career" ? [["City", r.data.city], ["Experience", r.data.experience]] : [])];
   return (
     <dialog ref={box} aria-labelledby="enquiry-name" onClose={() => box.current && !box.current.open && close()} onClick={(e) => e.target === box.current && close()} className="modal">
       <div className="p-5 sm:p-8">

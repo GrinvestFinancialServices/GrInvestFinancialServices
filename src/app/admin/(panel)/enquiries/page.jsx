@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarDays, Inbox, PhoneCall } from "lucide-react";
+import { CalendarCheck, CalendarDays, Download, Inbox, PhoneCall } from "lucide-react";
 import EnquiryList from "@/components/admin/EnquiryList";
 import { Empty, Stats, Title } from "@/components/admin/Parts";
 import { enquiryMarks } from "@/lib/enquiry";
 import { requireUser } from "@/lib/server/auth";
-import { enquiryCounts, enquiryStats, listEnquiries } from "@/lib/server/enquiries";
+import { enquiryCounts, enquiryStats, listEnquiries, refOf } from "@/lib/server/enquiries";
 import { deleteEnquiryAction, markEnquiryAction } from "../../actions";
 
 export const metadata = { title: "Enquiries" };
@@ -18,13 +18,13 @@ export default async function EnquiriesPage({ searchParams }) {
   const e = await listEnquiries({ page, service, status }), top = [...counts].sort((a, b) => b.n - a.n)[0];
   const link = (change) => { const p = Object.entries({ service, status, ...change }).filter(([, v]) => v); return p.length ? `?${new URLSearchParams(p)}` : "/admin/enquiries"; };
   return (<>
-    <Title icon={Inbox}>Enquiries</Title>
+    <Title icon={Inbox} action={n.total > 0 && <a href="/admin/enquiries/export" download className="btn btn-gold"><Download className="size-4" /> Excel (CSV)</a>}>Enquiries</Title>
     <Stats className="mb-7 xl:grid-cols-4" items={[
       ["All enquiries", n.total, top ? `Most: ${top.service}` : "None yet", "/admin/enquiries", Inbox], ["To call", n.new, "Not contacted yet", "/admin/enquiries?status=new", PhoneCall],
       ["Today", n.today, "Since midnight", null, CalendarCheck], ["This week", n.week, "Last 7 days", null, CalendarDays],
     ]} />
     {n.total > 0 && (
-      <EnquiryList items={e.items.map(({ id, at, source, service: s, status: m, data }) => ({ id, at, source, service: s, status: m, data }))} mark={markEnquiryAction} remove={deleteEnquiryAction}>
+      <EnquiryList items={e.items.map(({ id, at, source, service: s, status: m, data, ref }) => ({ id, ref: refOf({ id, ref }), at, source, service: s, status: m, data }))} mark={markEnquiryAction} remove={deleteEnquiryAction}>
         <Chips label="Filter by status" items={[["All", n.total, link({ status: "" }), !status], ...Object.entries(enquiryMarks).map(([k, text]) => [text, n[k], link({ status: k }), status === k])]} />
       </EnquiryList>
     )}

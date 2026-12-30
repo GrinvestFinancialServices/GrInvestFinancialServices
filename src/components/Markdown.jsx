@@ -10,9 +10,10 @@ function safeHref(href) {
 }
 
 function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/).map((part, i) => {
-    if (part.startsWith("**") && part.length > 4) return <strong key={i} className="font-bold text-navy">{part.slice(2, -2)}</strong>;
-    const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part), href = m && safeHref(m[2]);
+  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\)|(?<![\p{L}\p{N}*])\*(?!\s)[^*]+(?<!\s)\*(?![\p{L}\p{N}*]))/u).map((part, i) => {
+    if (part.startsWith("**") && part.length > 4) return <strong key={i} className="font-bold text-navy">{inline(part.slice(2, -2))}</strong>;
+    if (/^\*[^*]+\*$/.test(part)) return <em key={i}>{inline(part.slice(1, -1))}</em>;
+    const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part.replace(/^\[\*+([^*\]]+)\*+\]/, "[$1]")), href = m && safeHref(m[2]);
     if (!m) return <Fragment key={i}>{part}</Fragment>;
     if (!href) return <Fragment key={i}>{m[1]}</Fragment>;
     return href.startsWith("/") || href.startsWith("#")

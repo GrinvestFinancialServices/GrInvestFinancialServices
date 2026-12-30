@@ -7,6 +7,8 @@ import { Change, DataError, FundTabs, Source, fundTitle } from "@/components/Fun
 import NavExplorer from "@/components/NavExplorer";
 import { More, PageHero, wrap } from "@/components/Page";
 import { amcSites } from "@/lib/content/amcs";
+import ReportBar from "@/components/ReportBar";
+import { schemeReport } from "@/lib/fund-reports";
 import { getDirectory, getHistory, getScheme } from "@/lib/server/funds";
 import { longDate, percent } from "@/lib/format";
 
@@ -67,6 +69,7 @@ export default async function FundPage({ params }) {
             <div className="mt-6 flex flex-wrap gap-3">{site && <a href={site} target="_blank" rel="noopener noreferrer" className="btn btn-line">Fund House Website <ExternalLink className="size-4 text-gold" /><span className="sr-only">(opens in a new tab)</span></a>}<More href="/contact">Ask Our Team</More></div>
           </section>
         </div>
+        <ReportBar title="Save or share this scheme" kind="scheme" report={schemeReport({ s, h, facts, title: fundTitle(s) })} text={`${fundTitle(s)}\nLatest NAV: ₹${s.nav.toFixed(4)} (${longDate(s.date)})\nSource: AMFI. Past performance does not guarantee future returns.`} />
         <Source fetchedAt={dir.fetchedAt} history />
       </div>
     </main>

@@ -3,6 +3,8 @@ import Footer from "./Footer";
 import SiteProvider from "./SiteProvider";
 import ChatWidget from "./ChatWidget";
 import Analytics from "./Analytics";
+import Tracker from "./Tracker";
+import WhatsAppButton from "./WhatsAppButton";
 import { MotionRoot } from "./Motion";
 import { getSite } from "@/lib/server/settings";
 
@@ -16,7 +18,9 @@ export default async function Shell({ children }) {
         <Header />
         {children}
         <Footer />
+        <WhatsAppButton />
         {site.aiOn && <ChatWidget />}
+        <Tracker />
         {site.ga && <Analytics id={site.ga} />}
       </MotionRoot>
     </SiteProvider>

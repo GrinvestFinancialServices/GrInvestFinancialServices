@@ -1,7 +1,7 @@
 // First entries for Admin > Knowledge, added with `npm run data -- knowledge`. Every fact comes from the pages of this website.
 // Visitors can read this text through the AI assistant. After that, the entries are edited in the admin panel and not here.
 export const knowledge = [
-  ["About GRINVEST and its values", `GRINVEST Financial Services LLP helps individuals, families and organisations to invest with discipline, protect what matters and plan for the long term. It is based in East Delhi and serves Delhi NCR.
+  ["About GRINVEST and its values", `GRINVEST Financial Services LLP helps individuals, families and organisations to invest with discipline, protect what matters and plan for the long term. It works online and by phone, and has no office to visit at present.
 - Client first: we begin with your situation and goals, not with a product.
 - Goal based: every investment and policy should have a purpose and a date.
 - Long term: steady habits, not quick tips.
@@ -65,5 +65,5 @@ Step 2: for a fund or policy, you can also contact the fund house or insurer dir
 Step 3: if it is not resolved, use SEBI SCORES for mutual funds and securities, or IRDAI Bima Bharosa for insurance.
 The official links are on [Grievance redressal](/grievance-redressal).`],
   ["Privacy: enquiries, reviews and this chat", `Enquiries are stored in encrypted form, and only authorised people at GRINVEST can open them. GRINVEST does not sell this information or use it to train AI models. Chats with the assistant are deleted from this website about 24 hours after the last message. You can ask by email to see, correct or delete your information. More: [Privacy policy](/privacy-policy).`],
-  ["Details that only the team can confirm", `This website does not state GRINVEST's office hours, full street address, consultation fees, the insurers and fund houses it works with, or how fast it replies. If a visitor asks for one of these, say that the website does not give it, and offer the phone number, email or [contact form](/contact).`],
+  ["Details that only the team can confirm", `This website does not state GRINVEST's office hours, full street address, the insurers and fund houses it works with, or how fast it replies. If a visitor asks for one of these, say that the website does not give it, and offer the phone number, email or [contact form](/contact).`],
 ];

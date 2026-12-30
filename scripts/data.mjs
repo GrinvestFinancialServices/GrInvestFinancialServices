@@ -41,7 +41,7 @@ async function write(db, all) {
       await q(`INSERT INTO ${t} (${keys.join(",")}) VALUES (${keys.map(() => "?").join(",")})`, Object.values(r));
     }
     // New rows must continue after the highest copied number.
-    if (db.kind === "supabase") for (const t of ["users", "audit", "enquiries", "reviews", "posts", "faqs", "knowledge"]) await q(`SELECT setval(pg_get_serial_sequence('${t}','id'), COALESCE((SELECT MAX(id) FROM ${t}), 0) + 1, false)`);
+    if (db.kind === "supabase") for (const t of ["users", "audit", "enquiries", "reviews", "posts", "faqs", "knowledge", "appointments", "service_requests", "videos", "subscribers", "letters", "deliveries"]) await q(`SELECT setval(pg_get_serial_sequence('${t}','id'), COALESCE((SELECT MAX(id) FROM ${t}), 0) + 1, false)`);
   });
   const kept = new Set(media.map((m) => m.remote_id));
   for (const { remote_id } of old) if (!kept.has(remote_id)) await store.remove(remote_id).catch((e) => console.error(e.message));

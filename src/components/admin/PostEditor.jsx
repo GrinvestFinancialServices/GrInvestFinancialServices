@@ -75,6 +75,7 @@ export default function PostEditor({ post, categories = [] }) {
         </Panel>
         <Panel icon={Tag} title="Category">
           <input {...field("category")} aria-label="Category" list="post-categories" maxLength={postLimits.category} placeholder="Investing" /><datalist id="post-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+          <label className="mt-4 flex items-start gap-3"><input type="checkbox" name="featured" defaultChecked={Boolean(post?.featured)} onChange={() => { dirty.current = true; }} className="mt-1 size-5 shrink-0 accent-gold" /><span><b className="text-navy">Featured article</b><span className="block text-[0.92rem]">The newest featured article is at the top of the blog.</span></span></label>
         </Panel>
         {!post && <p className="flex items-start gap-2 px-1 text-[0.95rem] font-medium"><FileText className="mt-1 size-4 shrink-0 text-gold" />A draft is not on the website. You can continue later.</p>}
       </div>
