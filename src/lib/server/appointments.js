@@ -1,8 +1,8 @@
 import "server-only";
 import { bookingDefaults, bookingMarks, checkBookingSettings, dayText, freeDays, indiaDay, slotsOn, slotText, topics } from "@/lib/booking";
-import { configured, open, seal } from "./crypto";
-import { audit, first, query } from "./db";
-import { newRef, sendMail, toCrm } from "./outbox";
+import { configured, label, open, seal } from "./crypto";
+import { audit, first, query, tooMany } from "./db";
+import { mailReady, newRef, sendMail, toCrm } from "./outbox";
 import { getSettings } from "./settings";
 
 export async function getBooking() {
@@ -38,6 +38,7 @@ export async function book({ day, slot, topic, ...person }) {
       text: [`Reference: ${ref}`, `Consultation: ${topics[topic]}`, `Date and time: ${dayText(day)}, ${slotText(slot)}`, `Name: ${person.name}`, `Mobile: ${person.mobile}`, `Email: ${person.email || "Not given"}`, "", "Message:", person.message || "No message", "", "Please confirm, move or decline it in the admin panel under Appointments."].join("\n"),
     }),
     toCrm("appointment.requested", { reference: ref, received_at: at, day, time: slot, topic: topics[topic], ...person }),
+    received({ ref, day, slot, topic, data: person }),
   ]));
   return { ref };
 }
@@ -48,6 +49,7 @@ export const listAppointments = async (show) => (await query(`SELECT * FROM appo
 export const appointmentCounts = () => first("SELECT COUNT(*) total, COUNT(CASE WHEN status='requested' AND day >= ? THEN 1 END) waiting, COUNT(CASE WHEN status='confirmed' AND day >= ? THEN 1 END) confirmed, COUNT(CASE WHEN status IN ('requested','confirmed') AND day = ? THEN 1 END) today, COUNT(CASE WHEN status IN ('requested','confirmed') AND day >= ? THEN 1 END) upcoming FROM appointments", Array(4).fill(indiaDay(Date.now())));
 
 const news = {
+  received: ["We have received your consultation request", "Thank you for choosing GRINVEST. We have received your request and keep this time for you. It is not confirmed yet: our team will confirm it by phone, WhatsApp or email."],
   confirmed: ["Your consultation with GRINVEST is confirmed", "Your consultation is confirmed."], moved: ["New time for your consultation with GRINVEST", "Your consultation has a new time and is confirmed."],
   declined: ["Your consultation request with GRINVEST", "Unfortunately we cannot offer this time. Please choose another one on our website or call us."],
   reminder: ["Reminder: your consultation with GRINVEST", "This is a reminder of your confirmed consultation. If you cannot make it, please call or write to us."], cancelled: ["Your consultation with GRINVEST is cancelled", "Your consultation is cancelled. You can choose another time on our website."],
@@ -59,6 +61,12 @@ async function tell(r, key) {
   try {
     return await sendMail({ to, replyTo: { name: "GRINVEST Financial Services LLP", address: email }, subject: news[key][0], text: ["Hello,", "", news[key][1], "", `Reference: ${r.ref}`, `Consultation: ${topics[r.topic]}`, `Date and time: ${dayText(r.day)}, ${slotText(r.slot)} (Indian time)`, "", "GRINVEST Financial Services LLP", `${phone} | ${email}`, "www.grinvest.co.in"].join("\n") });
   } catch (e) { report([{ status: "rejected", reason: e }]); return false; }
+}
+
+/** Confirms the request to the visitor. Together with the enquiry form, an address gets at most three such emails a day, so the form cannot be used to flood other people. */
+async function received(r) {
+  const to = r.data.email;
+  if (to && mailReady() && !(await tooMany(`confirm:${label(to.toLowerCase())}`, 3, 86_400_000))) await tell(r, "received");
 }
 
 /** Changes the status or, with a day and slot, moves the appointment. Returns { problem } or { mailed }. */
