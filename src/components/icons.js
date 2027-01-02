@@ -8,7 +8,7 @@ import { icons as iconNames } from "./iconNames";
 export const icons = {
   chart: ChartNoAxesCombined, layers: Layers, target: Target, armchair: Armchair, graduation: GraduationCap, shield: Shield, heart: HeartPulse, car: Car, sliders: SlidersHorizontal, users: UsersRound, briefcase: BriefcaseBusiness,
   handshake: Handshake, filecheck: FileCheck, shieldcheck: ShieldCheck, eye: Eye, repeat: Repeat, lock: LockKeyhole, camera: Camera, scan: ScanLine, person: UserRoundPen, calculator: Calculator, help: HandHelping, star: Star, house: House, piggy: PiggyBank, coins: Coins,
-  calendar: CalendarDays, clock: Clock, book: BookOpen, bulb: Lightbulb, phone: Phone, award: Award, growth: TrendingUp, search: Search, document: FileText, bot: Bot, laptop: Laptop, megaphone: Megaphone, network: Network,
+  calendar: CalendarDays, clock: Clock, book: BookOpen, bulb: Lightbulb, phone: Phone, award: Award, growth: TrendingUp, search: Search, document: FileText, bot: Bot, laptop: Laptop, megaphone: Megaphone, network: Network, flag: Flag,
 };
 if (process.env.NODE_ENV !== "production" && Object.keys(icons).join() !== iconNames.join()) console.error("Icons: please update iconNames.js.");
 

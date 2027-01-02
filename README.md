@@ -48,6 +48,7 @@ Never commit them, and never start their names with `NEXT_PUBLIC_`.
 | `CRM_WEBHOOK_URL`, `CRM_WEBHOOK_SECRET` | No | Sends each new lead and appointment request to a CRM (see below) |
 | `LEADS_API_KEY` | No | Random text of 32+ characters. Lets a CRM read the leads (see below). Without it, the address does not exist. |
 | `CRON_SECRET` | For scheduled newsletters and reminders | Random text of 32+ characters. The scheduler of the hosting sends it (see below). Without it, the address does not exist. |
+| `GOOGLE_PLACES_API_KEY` | For Google reviews | Google Cloud key with only the **Places API (New)** allowed. It stays on the server. The Place ID goes into Website Settings > Google. Without the key, the home page can still link to the Google profile. |
 | `GROQ_API_KEY` | For the AI | Key of Groq, from console.groq.com. Without it, the assistant answers from the FAQs and calculators. Grok by xAI is a different company, and its keys do not work. |
 | `GROQ_MODEL`, `GROQ_FALLBACK_MODEL` | No | Models at Groq. Default: `openai/gpt-oss-120b`, and `openai/gpt-oss-20b` when the first one is busy or over its limit. |
 | `SUPABASE_DB_URL` | On serverless hosting | Supabase Postgres link: Connect > Transaction pooler, port 6543. When it is set, the site uses Supabase. |

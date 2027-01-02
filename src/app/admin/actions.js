@@ -179,7 +179,7 @@ export async function uploadPictureAction(f) {
   const user = await requireUser(), file = picture(f.get("image"));
   if (!file || file.size > postLimits.image) return no("Please choose a picture up to 4 MB.");
   if (await tooMany(`picture:${user.id}`, 100, 3_600_000)) return no("Too many pictures in a short time. Please try again later.");
-  const id = await savePicture(await bytes(file), { width: f.get("wide") === "1" ? 2000 : 1400, isPublic: true });
+  const id = await savePicture(await bytes(file), { ...(f.get("logo") === "1" ? { width: 600, trim: true } : { width: f.get("wide") === "1" ? 2000 : 1400 }), isPublic: true });
   return id ? ok("Uploaded.", { url: `/api/media/${id}` }) : no("Please choose a JPG, PNG or WebP picture.");
 }
 /** Deletes pictures that no other article uses. */

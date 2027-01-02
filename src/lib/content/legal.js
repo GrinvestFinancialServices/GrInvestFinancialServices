@@ -33,6 +33,8 @@ The share market charts come from TradingView. When a chart loads, TradingView r
 
 Our videos play from YouTube. The player loads only after you click on a video. YouTube (Google) then receives your internet address and may store data in your browser, under its own privacy policy.
 
+A map of our office, where we show one, comes from Google Maps. It loads only after you click on it, and Google then receives your internet address.
+
 If you open a partner website such as AssetPlus, its own privacy policy applies.
 
 ## How long we keep it

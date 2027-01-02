@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ChevronRight, Mail, Phone, Send } from "lucide-react";
+import { ChevronRight, Mail, MapPin, Phone, Send } from "lucide-react";
 import Logo from "./Logo";
 import BrandIcon from "./BrandIcons";
 import { Lines } from "./Pic";
 import { getContent, getSite } from "@/lib/server/settings";
-import { riskLine } from "@/lib/site";
+import { officialSites, riskLine } from "@/lib/site";
 
 const cols = [
   ["links", [["Home", "/"], ["About Us", "/about"], ["Services", "/services"], ["Our Process", "/our-process"], ["Join Our Team", "/join-our-team"], ["Client Testimonials", "/reviews"], ["Newsletter", "/newsletter"]]],
@@ -34,6 +34,7 @@ export default async function Footer() {
             <li><a className={row} href={`mailto:${site.email}`}><Mail className="size-3.5" />{site.email}</a></li>
             <li><a className={row} href={site.callHref}><Phone className="size-3.5 fill-navy" />{site.phone || site.labels.call}</a></li>
             <li><a className={row} href={site.whatsappHref} target="_blank" rel="noopener noreferrer"><BrandIcon name="whatsapp" className="size-3.5 text-[#1fae4b]" />{site.whatsapp ? `WhatsApp ${site.whatsapp.replace("+91 ", "")}` : "WhatsApp"}</a></li>
+            {site.address && <li className="flex gap-2 py-1 font-medium whitespace-pre-line"><MapPin className="mt-1 size-3.5 shrink-0" />{site.address}</li>}
           </ul>
         </div>
         <div className="max-sm:col-span-2">
@@ -48,9 +49,10 @@ export default async function Footer() {
         </div>
       </div>
       <div className="border-t border-[#dcdcec]">
-        <p className="mx-auto max-w-[90rem] px-4 pt-4 text-[0.86rem] font-medium text-ink sm:px-8 xl:px-[3.7rem]">{riskLine}{site.arn && ` AMFI-registered mutual fund distributor: ${site.arn}.`}</p>
+        <p className="mx-auto max-w-[90rem] px-4 pt-4 text-[0.86rem] font-medium text-ink sm:px-8 xl:px-[3.7rem]">{riskLine}{site.arn && ` AMFI-registered mutual fund distributor: ${site.arn}.`} {c.insurance}</p>
+        <p className="mx-auto flex max-w-[90rem] flex-wrap gap-x-4 gap-y-1 px-4 pt-3 text-[0.86rem] sm:px-8 xl:px-[3.7rem]"><span className="py-1 font-medium text-ink">{c.official}:</span>{officialSites.map(([l, h]) => <a key={h} href={h} target="_blank" rel="noopener noreferrer" className="py-1 hover:text-gold">{l}<span className="sr-only"> (opens in a new tab)</span></a>)}</p>
         <div className="mx-auto flex max-w-[90rem] flex-col gap-3 px-4 py-4 text-[0.86rem] sm:px-8 xl:flex-row xl:justify-between xl:py-5 xl:pr-[3.4rem] xl:pl-[3.7rem]">
-          <p>{c.rights}</p>
+          <p>{c.rights.replace(/©\s*\d{4}/, `© ${new Date().getFullYear()}`)}</p>
           <ul className="flex flex-wrap gap-y-2">
             {legal.map(([l, h], i) => <li key={l} className={i ? "max-sm:mr-4 sm:ml-3 sm:border-l sm:border-navy/50 sm:pl-3" : "max-sm:mr-4"}><Link href={h} className="hover:text-gold">{l}</Link></li>)}
           </ul>

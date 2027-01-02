@@ -7,16 +7,17 @@ import { imagekit } from "./imagekit";
 const kinds = ["jpeg", "png", "webp"];
 
 /** Redraws an uploaded picture as WebP. This checks the real type and drops location and other hidden data. */
-async function redraw(bytes, width, height) {
+async function redraw(bytes, width, height, trim) {
   const img = sharp(bytes, { limitInputPixels: 40_000_000, failOn: "error" });
   const meta = await img.metadata();
   if (!kinds.includes(meta.format)) throw new Error("not a supported picture");
+  if (trim) { const cut = await sharp(await img.rotate().png().toBuffer()).trim().toBuffer().catch(() => null); if (cut) return redraw(cut, width, height); }
   return img.rotate().resize({ width, height, fit: height ? "cover" : "inside", withoutEnlargement: !height }).webp({ quality: 82 }).toBuffer();
 }
 
-/** Stores a picture and returns its id, or null when the file is not a valid picture. */
-export async function savePicture(bytes, { width, height, isPublic = false }) {
-  const out = await redraw(bytes, width, height).catch(() => null);
+/** Stores a picture and returns its id, or null when the file is not a valid picture. `trim` cuts off the empty border, as logos often have one. */
+export async function savePicture(bytes, { width, height, trim, isPublic = false }) {
+  const out = await redraw(bytes, width, height, trim).catch(() => null);
   if (!out) return null;
   const id = crypto.randomBytes(16).toString("hex");
   // When ImageKit is not set up or not reachable, the picture is kept in the database, so it is never lost.

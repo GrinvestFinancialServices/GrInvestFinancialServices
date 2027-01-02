@@ -1,11 +1,11 @@
-import { site } from "./site";
+import { site } from "./site.js";
 
 // Every setting the owner can change in the admin panel, with its starting value.
 export const settingGroups = [
   ["Contact details", [
     ["email", "Email", "email"], ["phone", "Phone for the Call buttons", "phone", "With country code, e.g. +919876543210. Leave empty to use email."],
     ["whatsapp", "WhatsApp number", "phone", "With country code, e.g. +919876543210. Leave empty to use email."],
-    ["phone2", "Second phone number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["whatsapp2", "Second WhatsApp number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["location", "Location (optional)", "text", "Shown at the top of every page and on the name card only when filled in."], ["address", "Office address (optional)", "area", "Shown on the Contact page only when filled in."],
+    ["phone2", "Second phone number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["whatsapp2", "Second WhatsApp number (optional)", "phone", "Shown below the first one on the Contact and home pages."], ["location", "Location (optional)", "text", "Shown at the top of every page and on the name card only when filled in."], ["address", "Office address (optional)", "area", "Shown with a map on the home page, and on the Contact page and in the footer, only when filled in."],
   ]],
   ["Social media", [["facebook", "Facebook link", "url"], ["instagram", "Instagram link", "url"], ["youtube", "YouTube link", "url"], ["linkedin", "LinkedIn link", "url"], ["x", "X link", "url"]]],
   ["Home page", [
@@ -20,7 +20,8 @@ export const settingGroups = [
     ["newsLimit", "Newsletter emails per day", "number", "Stay well below the daily limit of your email service, because enquiries, appointments and codes use the same limit. The rest is sent on the next day."],
     ["channel", "YouTube channel ID", "channel", "Starts with UC. In YouTube Studio: Settings, Channel, Advanced settings."], ["latest", "Show the newest videos of the channel by themselves", "switch"],
   ]],
-  ["Google", [["ga", "Google Analytics 4 ID", "ga", "e.g. G-XXXXXXXXXX. It loads only after a visitor accepts."], ["gsc", "Search Console verification code", "text", "Only the content value of the HTML tag."]]],
+  ["Google", [["ga", "Google Analytics 4 ID", "ga", "e.g. G-XXXXXXXXXX. It loads only after a visitor accepts."], ["gsc", "Search Console verification code", "text", "Only the content value of the HTML tag."],
+    ["gmap", "Google Business Profile link", "url", "The Share link of GRINVEST on Google Maps. It shows the Google reviews section on the home page."], ["place", "Google Place ID", "place", "Starts with ChIJ. Together with GOOGLE_PLACES_API_KEY on the server it shows the real rating and reviews."]]],
 ];
 export const aiSettings = [
   ["aiOn", "AI assistant is on", "switch"], ["aiWelcome", "Welcome message in English", "area"], ["aiWelcomeHi", "Welcome message in Hindi", "area"], ["aiMessages", "Messages allowed per day (whole website)", "number"], ["aiPerChat", "Messages allowed per conversation", "number"],
@@ -31,7 +32,7 @@ export const defaults = {
   email: site.email, phone: site.phone, whatsapp: site.whatsapp, phone2: "", whatsapp2: "", location: site.location, address: "",
   facebook: "", instagram: site.social.instagram, youtube: site.social.youtube, linkedin: "", x: "",
   clients: 500, experience: 15, featured: "100822,101525,101349",
-  arn: "ARN-159547", officer: "", portfolio: false, ga: "", gsc: "",
+  arn: "ARN-159547", officer: "", portfolio: false, ga: "", gsc: "", gmap: "", place: "",
   newsLimit: 200, channel: "UCxj0aNGR63IG2Dy67ODumsg", latest: true,
   aiOn: true, aiMessages: 300, aiPerChat: 20, aiBudget: 3,
   aiWelcome: "Hello! Welcome to GRINVEST Financial Services. I am your AI Financial Assistant. Would you like to know about mutual funds, SIP, insurance, retirement planning, loan calculators or financial planning? I am here to help.",
@@ -54,7 +55,7 @@ export function readSettings(rows) {
 }
 
 const ranges = { newsLimit: [1, 100_000], clients: [1, 1_000_000], experience: [1, 100], aiMessages: [0, 100_000], aiPerChat: [1, 100], aiBudget: [0, 1000] };
-const hosts = { facebook: /(^|\.)(facebook\.com|fb\.com)$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, linkedin: /(^|\.)linkedin\.com$/, x: /(^|\.)(x\.com|twitter\.com)$/ };
+const hosts = { facebook: /(^|\.)(facebook\.com|fb\.com)$/, instagram: /(^|\.)instagram\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/, linkedin: /(^|\.)linkedin\.com$/, x: /(^|\.)(x\.com|twitter\.com)$/, gmap: /^((www|maps|search|business)\.)?google\.(com|co\.in)$|^(maps\.app\.goo\.gl|g\.page|g\.co|share\.google)$/ };
 
 /** Returns { value } ready to store, or { error }. */
 export function checkSetting(key, type, raw) {
@@ -72,6 +73,7 @@ export function checkSetting(key, type, raw) {
   if (type === "phone") { const p = v.replace(/[\s()-]/g, ""); return /^\+[1-9]\d{8,14}$/.test(p) ? { value: p } : bad("Start with + and the country code, e.g. +919876543210."); }
   if (type === "url") { try { const u = new URL(v); if (u.protocol === "https:" && hosts[key].test(u.hostname)) return { value: u.href }; } catch {} return bad("Please paste the full https:// link of this account."); }
   if (type === "channel") return /^UC[\w-]{22}$/.test(v) ? { value: v } : bad("The channel ID starts with UC and has 24 characters.");
+  if (type === "place") return /^[\w-]{20,255}$/.test(v) ? { value: v } : bad("The Place ID usually starts with ChIJ and has no spaces.");
   if (type === "ga") return /^G-[A-Z0-9]{6,14}$/.test(v) ? { value: v } : bad("The ID looks like G-XXXXXXXXXX.");
   if (type === "codes") { const c = v.split(/[\s,]+/).filter(Boolean); return c.length === 3 && c.every((x) => /^\d{5,7}$/.test(x)) ? { value: c.join(",") } : bad("Enter three scheme codes with commas."); }
   return { value: v };

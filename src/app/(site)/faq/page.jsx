@@ -13,7 +13,8 @@ function HeroPictures({ left, right }) {
 }
 
 export default async function FaqPage() {
-  const [items, c] = await Promise.all([getFaqs(), getContent("faq")]);
+  const [own, c, home] = await Promise.all([getFaqs(), getContent("faq"), getContent("home")]);
+  const items = [...own, ...home.faq.more.filter((x) => !own.some(([q]) => q === x.q)).map((x) => [x.q, x.a])];
   return (
     <main id="main">
       <FaqProvider>

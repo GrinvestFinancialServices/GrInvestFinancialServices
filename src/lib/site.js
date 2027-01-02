@@ -20,6 +20,9 @@ export const site = {
 export const bookHref = "/book"; // choose a date and time
 export const riskLine = "Mutual fund investments are subject to market risks. Please read all scheme-related documents carefully.";
 
+/** The regulators and their help pages for investors and policyholders. */
+export const officialSites = [["AMFI", "https://www.amfiindia.com"], ["SEBI Investor", "https://investor.sebi.gov.in"], ["SEBI SCORES", "https://scores.sebi.gov.in"], ["IRDAI", "https://irdai.gov.in"], ["Bima Bharosa", "https://bimabharosa.irdai.gov.in"]];
+
 /** +919876543210 becomes +91 98765 43210; other numbers stay as they are. */
 const readable = (n) => n.replace(/^(\+91)(\d{5})(\d{5})$/, "$1 $2 $3");
 
@@ -29,7 +32,7 @@ export function withLinks(s) {
   const mail = (subject) => `mailto:${s.email}?subject=${encodeURIComponent(subject)}`;
   return {
     email: s.email, phone: readable(s.phone), whatsapp: readable(s.whatsapp), location: s.location, address: s.address, arn: s.arn, clients: s.clients, experience: s.experience,
-    ga: s.ga, portfolio: s.portfolio, aiOn: s.aiOn, aiWelcome: { en: s.aiWelcome, hi: s.aiWelcomeHi }, officer: s.officer,
+    ga: s.ga, gmap: s.gmap, portfolio: s.portfolio, aiOn: s.aiOn, aiWelcome: { en: s.aiWelcome, hi: s.aiWelcomeHi }, officer: s.officer,
     social: { facebook: s.facebook, instagram: s.instagram, youtube: s.youtube, linkedin: s.linkedin, x: s.x },
     mailHref: `mailto:${s.email}`,
     callHref: s.phone ? `tel:${s.phone}` : mail("Call request"),

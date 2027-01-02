@@ -77,7 +77,7 @@ export default function PageEditor({ slug, sections, values, edited, pictures, v
           {cardsOf(part).map(({ id: c, title, icon: Icon, hint, fields }) => (
             <section key={`${id}-${c}`} aria-label={title} className={card}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 className="flex items-center gap-3 text-[1.2rem] font-extrabold text-navy"><Icon className="size-[1.35rem] shrink-0 text-gold" />{title}</h3>{hint && <p className="flex items-center gap-2 rounded-xl bg-[#f3f1fb] px-3 py-1.5 text-[0.92rem] font-semibold text-navy"><Info className="size-4 shrink-0 text-gold" />{hint}</p>}</div>
-              <div className="grid gap-5 md:grid-cols-2">{fields.map((f) => <div key={f.key} className={["line", "head", "pick"].includes(f.type) && part.id !== "seo" ? "" : "md:col-span-2"}><Field f={f} bare value={now[id][f.key]} set={(v) => change(f.key, v)} pictures={pictures} /></div>)}</div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{fields.map((f) => <div key={f.key} className={["line", "head", "pick"].includes(f.type) && part.id !== "seo" ? "" : "md:col-span-2"}><Field f={f} bare value={now[id][f.key]} set={(v) => change(f.key, v)} pictures={pictures} /></div>)}</div>
             </section>))}
         </div>
         <div className="sticky bottom-3 z-10 mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-[#dcd9ef] bg-white/95 p-3 shadow-lift backdrop-blur">

@@ -6,7 +6,7 @@ const plain = (v) => String(v ?? "").replace(/\r/g, "").replace(/[\u0000-\u0009\
 
 /** `known` are the pictures that belong to the website, `icons` the names of the icons. */
 function value(f, raw, known, icons, label = f.label) {
-  if (f.type === "pic") return known.has(raw) || mediaId(raw) ? raw : fail(label, "please choose the picture again.");
+  if (f.type === "pic") return known.has(raw) || mediaId(raw) ? raw : fail(label, raw ? "please choose the picture again." : "please upload or choose a picture.");
   if (f.type === "icon") return icons.has(raw) ? raw : fail(label, "please choose an icon.");
   if (f.type === "pick") return f.options.includes(raw) ? raw : fail(label, "please choose one.");
   if (f.type === "switch") return raw === true;
