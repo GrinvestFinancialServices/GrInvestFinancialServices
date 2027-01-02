@@ -4,6 +4,7 @@ import { z } from "zod";
 import { calculate, calculators, findCalculator } from "@/lib/calculators";
 import { checkEnquiry, choices, enquiryServices } from "@/lib/enquiry";
 import { chatReplies } from "@/lib/chat-text";
+import { namedPages } from "@/lib/chat-links";
 import { show } from "@/lib/format";
 import { withoutPlace } from "@/lib/content/place";
 import { riskLine } from "@/lib/site";
@@ -45,6 +46,14 @@ export const countMessage = async (limit) => {
   return r.requests <= limit;
 };
 
+/** Names that the chat shows as links, also when the AI forgets the link. Words such as "Inflation" alone are left out, because they often mean the subject and not the calculator. */
+const pageNames = [
+  ...calculators.flatMap((c) => Object.values(chatReplies).map((say) => [say.calculator(c.name), `/calculators/${c.slug}`])), ...tools.map((t) => [t.name, `/tools/${t.slug}`]),
+  ...desk.flatMap((s) => [`${s.name} form`, `${s.name} request form`].map((n) => [n, `/service-centre/${s.slug}`])),
+  ["Financial Health Check", "/financial-health-check"], ["Financial Planning Report", "/financial-plan"], ["Mutual Fund Service Centre", "/service-centre"], ["Service Centre", "/service-centre"], ["Learning Centre", "/learning-centre"], ["Contact form", "/contact"], ["Book a free consultation", "/book"],
+];
+export const pagesIn = (text) => namedPages(text, pageNames);
+
 const pagesFor = (services) => [
   ["/", "Home"], ["/about", "About GRINVEST and Gaurav Thakur"], ["/our-process", "Planning process"], ["/services", "All services"], ...services.map((s) => [`/${s.slug}`, s.title]),
   ["/corporate-solutions", "Corporate solutions and the corporate enquiry form, for companies that need financial and insurance services"], ["/join-our-team", "Join Our Team: benefits and the registration form, for people who want to work with GRINVEST as an insurance advisor, financial consultant or wealth manager"], ["/mutual-funds", "NAV and scheme search"], ["/mutual-funds/compare", "Compare up to three funds"], ["/mutual-funds/amcs", "Fund houses"],
@@ -82,7 +91,7 @@ Help visitors understand mutual funds, SIP, lumpsum, compounding, risk, insuranc
 - The note after each message names the chat language that the visitor chose. English: reply in English, but if the message itself is in Hindi or Hinglish, reply in that language and script. Hindi: reply in simple Hindi in Devanagari, also to an English message, or in simple Hinglish if the visitor types Hindi in Latin letters.
 - Use one language in a reply. Do not mix English and Hindi sentences. Common terms such as SIP, NAV and EMI may stay as they are.
 - Use short, simple sentences for a small chat window: usually 2 to 6 sentences, or a short list. Explain a finance term the first time you use it. An everyday example helps.
-- You may use **bold**, lists and links. Link only to pages in the list below, written like [SIP calculator](/calculators/sip). Never write square brackets without a link. Do not use tables, headings or other web addresses.
+- You may use **bold**, lists and links. Link only to pages in the list below, written like [SIP calculator](/calculators/sip). Whenever you name a page, calculator, tool or form of this website, write its name as such a link, never only in bold or as plain text. Never write square brackets without a link. Do not use tables, headings or other web addresses.
 - Stay on finance, insurance and GRINVEST. For other topics, say politely that you can help only with these.
 
 # Rules that always apply

@@ -12,6 +12,7 @@ import { useSite } from "./SiteProvider";
 import { PdfButton } from "./ReportBar";
 import { bookHref } from "@/lib/site";
 import { chatReport } from "@/lib/reports";
+import { linkPages } from "@/lib/chat-links";
 import { chatLanguage, chatLanguages, chatText } from "@/lib/chat-text";
 
 /** Any button can open the assistant: dispatch this event, with an optional question. */
@@ -37,6 +38,8 @@ export default function ChatWidget() {
   useEffect(() => () => call.current?.abort(), []);
 
   const close = () => { setOpen(false); button.current?.focus(); };
+  // On phones the chat covers the whole screen, so it closes when a link opens a page behind it. The conversation stays.
+  const follow = (e) => { if (e.target.closest('a[href^="/"]') && !(e.ctrlKey || e.metaKey || e.shiftKey) && window.matchMedia("(max-width: 639.98px)").matches) setOpen(false); };
   const speak = (v) => { setLang(v); try { localStorage.setItem("chat-language", v); } catch {} };
   const restart = () => { call.current?.abort(); fresh.current = true; setItems([]); setBusy(false); field.current?.focus(); };
   const update = (fn) => setItems((list) => [...list.slice(0, -1), fn(list.at(-1))]);
@@ -47,7 +50,7 @@ export default function ChatWidget() {
     const ctrl = (call.current = new AbortController());
     setText(""); setBusy(true);
     setItems((l) => [...l, { me: true, text: q }, { text: "", wait: true }]);
-    const add = (o) => !ctrl.signal.aborted && update((m) => ({ ...m, wait: o.status ? !m.text : false, text: m.text + (o.text || ""), error: o.error || m.error }));
+    const add = (o) => !ctrl.signal.aborted && update((m) => ({ ...m, wait: o.status ? !m.text : false, text: m.text + (o.text || ""), error: o.error || m.error, pages: o.pages || m.pages }));
     try {
       const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, page, lang, fresh: fresh.current }), signal: ctrl.signal });
       if (res.headers.get("content-type")?.includes("ndjson")) {
@@ -78,7 +81,7 @@ export default function ChatWidget() {
 
       <AnimatePresence>
         {open && (
-          <motion.section id="assistant-chat" lang={lang} role="dialog" aria-label="GRINVEST AI Assistant" onKeyDown={(e) => e.key === "Escape" && close()}
+          <motion.section id="assistant-chat" lang={lang} role="dialog" aria-label="GRINVEST AI Assistant" onClick={follow} onKeyDown={(e) => e.key === "Escape" && close()}
             initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.96 }} transition={{ duration: 0.22 }}
             className="fixed z-70 flex flex-col overflow-hidden bg-white shadow-lift max-sm:inset-0 sm:right-4 sm:bottom-24 sm:h-[min(40rem,calc(100dvh-7.5rem))] sm:w-[25rem] sm:rounded-[1.4rem] sm:border sm:border-[#dcd9ef] xl:right-7 xl:bottom-27">
             <header className="flex items-center gap-3 bg-linear-to-r from-navy to-navy-2 px-4 py-3 text-white">
@@ -101,7 +104,7 @@ export default function ChatWidget() {
                 m.me ? <p key={i} className="mt-3 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-2.5 text-[0.97rem] font-medium break-words whitespace-pre-wrap text-white">{m.text}</p>
                   : <div key={i} className="mt-3">
                     {m.wait && !m.text ? <p className="flex w-fit gap-1.5 rounded-2xl rounded-bl-sm bg-white px-4 py-4 shadow-card">{[0, 1, 2].map((d) => <span key={d} className="a-dot size-2 rounded-full bg-navy-2" style={{ animationDelay: `${d * 0.18}s` }} />)}<span className="sr-only">{t.writing}</span></p>
-                      : m.text && <Bubble>{m.text}</Bubble>}
+                      : m.text && <Bubble pages={m.pages}>{m.text}</Bubble>}
                     {m.error && <p className="mt-2 rounded-xl bg-[#fdeeec] px-4 py-3 text-[0.93rem] font-semibold text-[#9b241b]">{m.error} <Link href="/contact" className="underline">{t.form}</Link></p>}
                   </div>
               ))}
@@ -129,8 +132,8 @@ export default function ChatWidget() {
   );
 }
 
-function Bubble({ children }) {
-  return <div className="w-fit max-w-[92%] space-y-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[0.97rem] leading-relaxed font-medium break-words shadow-card"><Markdown small>{children}</Markdown></div>;
+function Bubble({ children, pages }) {
+  return <div className="w-fit max-w-[92%] space-y-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[0.97rem] leading-relaxed font-medium break-words shadow-card"><Markdown small>{linkPages(children, pages)}</Markdown></div>;
 }
 
 export function AskButton({ question, children, className = "btn btn-navy" }) {

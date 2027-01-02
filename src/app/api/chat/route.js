@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { chatLanguage, chatReplies } from "@/lib/chat-text";
 import { hasPrivateNumber, manyLines } from "@/lib/enquiry";
-import { replyLanguage, aiReady, countMessage, runTool, simpleAnswer, spentToday, systemPrompt, think, toolsFor } from "@/lib/server/ai";
+import { replyLanguage, aiReady, countMessage, pagesIn, runTool, simpleAnswer, spentToday, systemPrompt, think, toolsFor } from "@/lib/server/ai";
 import { configured, open, seal, sha, token } from "@/lib/server/crypto";
 import { cleanUp, first, query, tooMany } from "@/lib/server/db";
 import { jsonRequest, reply, visitor } from "@/lib/server/request";
@@ -83,7 +83,7 @@ export async function POST(request) {
           const said = await answer({ chat, system, tools, send, say, signal: AbortSignal.any([request.signal, AbortSignal.timeout(85_000)]) });
           chat.messages.push({ role: "assistant", text: said || "…" });
           await saveChat(id, chat);
-          if (!said) send({ error: say.unfinished });
+          send(said ? { pages: pagesIn(said) } : { error: say.unfinished });
         } catch (e) {
           if (e.status === 429) console.error("Chat: rate limit of the AI provider reached.");
           else if (e.status === 401) console.error("Chat: the AI key was refused.");
